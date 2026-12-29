@@ -1,0 +1,23 @@
+name: Build Android app
+on:
+  push: { branches: [main], paths-ignore: ['docs/index.html', 'docs/sw.js', '**.md'] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the server address is filled in
+        run: "! grep -q PASTE docs/config.js || { echo '::error::docs/config.js still needs the project URL and publishable key'; exit 1; }"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+        env: { BUILD_NUMBER: "${{ github.run_number }}" }
+      - run: cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk zafon-darom.apk
+      - run: gh release create "v${{ github.run_number }}" zafon-darom.apk --title "Version ${{ github.run_number }}" --notes "Download zafon-darom.apk on the phone and open it."
+        env: { GH_TOKEN: "${{ github.token }}" }
