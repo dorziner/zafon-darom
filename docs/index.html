@@ -114,7 +114,8 @@ dialog textarea{font:24px/1.35 "Gveret Levin",Assistant,cursive}.no{font-weight:
 #sd,#ld{max-height:92vh;overflow-y:auto}.add{border:2px dashed #c98f6c;border-radius:12px;font-weight:700;width:100%;min-height:50px;color:#8e2a26}
 #prev{display:grid;grid-template-columns:84px 1fr 1fr;gap:10px;align-items:center}#prev img{width:84px;height:84px;object-fit:cover;border:4px solid #fff;box-shadow:0 3px 8px #0004}#prev button{font-weight:700;text-decoration:underline}
 </style>
-<div id="bar" hidden><nav>
+<style>#bell{display:block;width:calc(100% - 32px);margin:0 16px 8px;min-height:46px;border-radius:23px;background:var(--peach);color:var(--ink);font-weight:700;padding:6px 16px;box-shadow:0 5px 12px #0004}</style>
+<div id="bar" hidden><button id="bell" hidden></button><nav>
 <button data-v="now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></svg>עכשיו</button>
 <button data-v="jar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h12v14H4zM4 14h12M16 7l4.500 1-2.500 13-9-1.800"/></svg>רגעים</button>
 <button data-v="letters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h18v13H3zM3 6l9 7 9-7"/></svg>מכתבים</button></nav><footer id="net" hidden>אין חיבור כרגע, מנסה שוב</footer></div>
@@ -194,7 +195,7 @@ const sync=()=>{if(!ses)return;if(run){more=true;return run}return run=(async()=
   else if(st[o]&&seen.p&&st[o].id!=seen.p)toast('הגיעה תמונה חדשה');
   ls.set('zd-seen',{h:st.heart,a:st.ask,p:st[o]?.id||seen.p||'-'});
   const live=new Set([st.N?.id,st.S?.id,...st.kept.map(x=>x.id),...st.moments.flatMap(x=>[x.n,x.s])]);for(const k of mem.keys())if(!live.has(k))mem.delete(k);
-  show(true);draw()}catch(e){if(e.message=='not allowed'){out();$('err').textContent='המייל הזה לא מוגדר באפליקציה'}else if(ses){$('net').hidden=false;if(!st)$('bar').hidden=false}}}while(more)})().finally(()=>run=null)};
+  show(true);bell();draw()}catch(e){if(e.message=='not allowed'){out();$('err').textContent='המייל הזה לא מוגדר באפליקציה'}else if(ses){$('net').hidden=false;if(!st)$('bar').hidden=false}}}while(more)})().finally(()=>run=null)};
 
 // ---- photos: redrawing on a canvas shrinks them and drops location data ----
 const load=async(e,max,ok)=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);
@@ -220,11 +221,21 @@ $('lf').onsubmit=e=>{e.preventDefault();const b=$('body').value.trim(),own=$('wh
  busy(e.target,async()=>{if(!await act(()=>rpc('letter',{p_w:w,p_cat:own?2:cat(w),p_body:b,p_img:lp,p_lock:$('lock').value||null}),'המכתב נשלח במעטפה')){$('ld').querySelector('h2').textContent='לא נשלח, לנסות שוב?';return}
  $('ld').querySelector('h2').textContent='מכתב חדש';ls.set('zd-draft',null);$('lf').reset();$('body').value='';$('cw').hidden=true;setP(null);$('ld').close()})};
 
+// ---- alerts: iPhone allows them only from the Home Screen icon, and only after a tap ----
+const b64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-t.length%4)%4)),c=>c.charCodeAt(0));
+const canPush='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,iPhone=/iPhone|iPad/.test(navigator.userAgent);
+let belled=false;
+const subscribe=async()=>{const g=await navigator.serviceWorker.ready;let s=await g.pushManager.getSubscription();if(!s){const k=await rpc('vapid');s=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k)})}const j=s.toJSON();await rpc('sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})};
+const bell=()=>{const b=$('bell');if(!canPush){b.hidden=!iPhone;b.textContent='להתראות: לפתוח מהאייקון במסך הבית';return}
+ b.hidden=Notification.permission=='granted';b.textContent=Notification.permission=='denied'?'ההתראות חסומות בהגדרות הטלפון':'להפעיל התראות';
+ if(Notification.permission=='granted'&&!belled){belled=true;subscribe().catch(()=>{belled=false;b.hidden=false;b.textContent='ההתראות לא הופעלו, לנסות שוב'})}};
+$('bell').onclick=async()=>{if(!canPush||Notification.permission=='denied')return;if(await Notification.requestPermission()=='granted'){belled=false;bell();toast('ההתראות פועלות')}else bell()};
+
 // ---- screens ----
 const tabs=[...document.querySelectorAll('nav [data-v]')];let view='now';
 const show=on=>{$('login').hidden=on;$('bar').hidden=!on;for(const t of tabs){const v=t.dataset.v,c=on&&v==view;$(v).hidden=!c;c?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')}};
 tabs.forEach(t=>t.onclick=()=>{view=t.dataset.v;show(true);if(st)draw()});
-function out(){ses=st=null;sig='';open={};mem.clear();ls.set('zd-ses',null);ls.set('zd-seen',null);show(false)}
+function out(){belled=false;if(canPush)navigator.serviceWorker.getRegistration().then(g=>g?.pushManager.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{});ses=st=null;sig='';open={};mem.clear();ls.set('zd-ses',null);ls.set('zd-seen',null);show(false)}
 $('swap').onclick=()=>{const b=$('swap');if(b.dataset.s)return out();b.dataset.s=1;b.textContent='לצאת באמת?';setTimeout(()=>{delete b.dataset.s;b.textContent='יציאה'},3000)};
 $('lgf').onsubmit=e=>{e.preventDefault();$('err').textContent='';busy(e.target,async()=>{try{await auth('password',{email:$('em').value.trim(),password:$('pw').value});$('pw').value='';await sync()}catch(x){$('err').textContent=x.status==400?'המייל או הסיסמה לא נכונים':'אין חיבור לשרת, כדאי לבדוק את config.js'}})};
 if(!/^https?:/.test(C.url||'')||!C.key||/PASTE/.test(C.url+C.key)){show(false);$('err').textContent='צריך למלא את הכתובת והמפתח בקובץ config.js'}
