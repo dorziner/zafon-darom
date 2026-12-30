@@ -130,7 +130,7 @@ header{gap:8px}header h1,#greet{white-space:nowrap}.dawn header h1,.dark header 
 #dots{display:flex;gap:5px}#dots i{flex:1;height:4px;border-radius:2px;background:#fff5}#dots i.on{background:#fff}
 #slide{display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;min-height:0;position:relative}#slide h2{font-size:44px;white-space:pre-line}#slide .n{font:400 118px/1 "Gveret Levin",Assistant,cursive}#slide p{font-size:19px;font-weight:600;max-width:17em}#slide>*{animation:up .6s both}#slide>:nth-child(2){animation-delay:.15s}#slide>:nth-child(3){animation-delay:.3s}#slide>:nth-child(4){animation-delay:.45s}
 #story .nav{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}#story .nav button{font-weight:700;border-radius:24px;padding:0 18px;min-height:48px;background:#ffffff26}#story .nav #nx{background:var(--paper);color:var(--ink)}
-#sx{position:absolute;z-index:2;top:24px;left:14px;width:44px;height:44px;font-size:28px;line-height:1}
+#story{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}#story img{pointer-events:none}#story.out{transition:transform .22s ease-in}#story.back{transition:transform .25s}#storyHint{min-height:44px;display:grid;place-content:center;text-align:center;font-size:15px}#sx{position:absolute;z-index:2;top:24px;left:14px;width:44px;height:44px;font-size:28px;line-height:1}
 .vs{display:grid;gap:12px;width:min(300px,78vw)}.vs div{display:grid;grid-template-columns:62px 1fr 40px;align-items:center;gap:8px;font-weight:700;font-size:17px}.vs i{height:18px;border-radius:9px;background:var(--b);width:var(--w);animation:grow 1s .4s both}@keyframes grow{from{width:0}}
 .pile{position:relative;width:260px;height:230px}.pile span{position:absolute;width:124px;height:140px;background:#fffaf1;padding:7px 7px 24px;box-shadow:0 10px 20px #0006}.pile svg,.pile img{width:100%;height:100%;object-fit:cover;display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:26px}.two div{display:grid;justify-items:center;gap:8px;font-size:17px;font-weight:700}.two i{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;border:5px solid #fff;box-shadow:0 10px 22px #0005}.two svg{width:76px;height:76px}
@@ -167,7 +167,7 @@ dialog textarea{font:24px/1.35 "Gveret Levin",Assistant,cursive}.no{font-weight:
 @keyframes hin{from{opacity:0}}@keyframes hout{to{opacity:0}}@keyframes rise{from{transform:translateY(170px);opacity:0}}@keyframes up{from{transform:translateY(24px);opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes tw{to{opacity:.25}}
 </style>
 <button id="hello" hidden></button>
-<section id="story" hidden aria-label="סיכום החודש"><div id="dots"></div><button id="sx" aria-label="סגירה">×</button><div id="slide"></div><div class="nav"><button id="pv">חזרה</button><button id="nx"></button></div></section>
+<section id="story" hidden aria-label="סיכום החודש"><div id="dots"></div><button id="sx" aria-label="סגירה">×</button><div id="slide"></div><p id="storyHint">לחיצה משמאל ממשיכה, החלקה למטה סוגרת</p></section>
 <div id="toast" role="status" hidden></div>
 <input class="vh" type="file" id="file" accept="image/*" capture="user" tabindex="-1" aria-label="תמונה חדשה">
 <input class="vh" type="file" id="lfile" accept="image/*" tabindex="-1" aria-label="תמונה למכתב">
@@ -276,7 +276,8 @@ const slides=()=>{const q=recap(),pics=[...new Set([...st.kept.map(x=>x.id),st.N
  if(q.tN||q.tS||q.g)out.push(['linear-gradient(170deg,#3b3a78,#7a5a9c)',()=>{const t=mk('div','two');for(const[k,m]of[['N',q.tN],['S',q.tS]]){const w=MOODS.find(x=>x[0]==m);if(!w)continue;const d=mk('div'),i=mk('i');i.style.background=w[3];i.innerHTML=ic(w[4]);d.append(i,w[k=='N'?1:2]);t.append(d)}if(t.children.length==1)t.style.gridTemplateColumns='1fr';
   return[...(t.children.length?[mk('h2','','הכי הרבה הייתם'),t]:[mk('h2','','מתחילים ומסיימים ביחד')]),...(q.g?[mk('p','',q.g==1?'ופעם אחת אמרתם בוקר טוב או לילה טוב':`ו־${q.g} פעמים אמרתם בוקר טוב או לילה טוב`)]:[])]}]);
  out.push(['linear-gradient(170deg,#0d2e38,#8d5650 60%,#b2553c)',()=>{const o=[];if(j){const w=mk('div','duo'),a=mk('div'),b=mk('div');w.style.cssText='width:250px;aspect-ratio:1;border:8px solid #fffaf1;box-shadow:0 14px 28px #0006;transform:rotate(-2deg)';img(a,j.n);img(b,j.s);w.append(a,b);o.push(mk('p','','והרגע שנשאר'),w)}return[...o,mk('h2','',$('daysA').textContent+'\n'+$('daysB').textContent),mk('p','',q.l?(q.l==1?'מכתב אחד, אינסוף געגועים.':`${q.l} מכתבים, אינסוף געגועים.`):'אינסוף געגועים.')]}]);return out};
-let si=0;const slide=n=>{const a=slides();if(n>=a.length)return $('story').hidden=true;si=Math.max(0,n);$('story').style.background=a[si][0];$('dots').replaceChildren(...a.map((_,i)=>mk('i',i<=si?'on':'')));$('slide').replaceChildren(...a[si][1]());$('pv').style.visibility=si?'':'hidden';$('nx').textContent=si==a.length-1?'לסיום':'הלאה'};
+let si=0;const leave=d=>{const e=$('story');if(e.classList.contains('out'))return;e.className='out';e.style.transform=`translateY(${d*100}%)`;setTimeout(()=>{e.hidden=true;e.className='';e.style.transform='';e.style.borderRadius=''},230)};
+const slide=n=>{const a=slides();if(n>=a.length)return leave(1);si=Math.max(0,n);$('story').style.background=a[si][0];$('dots').replaceChildren(...a.map((_,i)=>mk('i',i<=si?'on':'')));$('slide').replaceChildren(...a[si][1]());$('storyHint').style.visibility=si?'hidden':''};
 function extras(){voices();$('rt').textContent=recap().name+' שלנו';const o=O(),g=st.greet[o],on=live(g,g?.k=='dark'?8:4),app=document.querySelector('.app'),from=o=='N'?'מהצפון':'מהדרום';
  app.classList.toggle('dawn',!!on&&g.k=='dawn');app.classList.toggle('dark',!!on&&g.k=='dark');
  if(on&&ls.get('zd-greet')!=g.at){ls.set('zd-greet',g.at);hello(g.k,o)}
@@ -289,8 +290,13 @@ $('more').innerHTML=Array.from({length:70},(_,i)=>`<circle cx="${i*89%390}" cy="
 for(const k of'NS')$('mood'+k).onclick=()=>{const c=st.mood[st.me],ok=live(c,6);$('moods').replaceChildren(...MOODS.map(q=>{const b=mk('button');b.type='button';b.style.setProperty('--c',q[3]);const i=mk('i');i.innerHTML=ic(q[4]);b.append(i,q[st.me=='N'?1:2]);b.setAttribute('aria-pressed',!!ok&&c.k==q[0]);b.onclick=()=>setMood({k:q[0]});return b}));$('mt').value=ok&&c.x||'';$('mclr').hidden=!ok;$('md').showModal()};
 $('mf').onsubmit=e=>{e.preventDefault();const x=$('mt').value.trim();if(x)setMood({x});else $('mt').focus()};$('mclr').onclick=()=>setMood(null);$('mno').onclick=()=>$('md').close();
 $('greet').onclick=()=>{const w=which();act(()=>rpc('greet',{p_k:w}),(w=='dawn'?'שלחת בוקר טוב. השמיים ':'שלחת לילה טוב. השמיים ')+(st.me=='N'?'אצלה':'אצלו')+(w=='dawn'?' הפכו לזריחה':' התמלאו בכוכבים'))};
-$('recap').onclick=()=>{$('story').hidden=false;slide(0);$('nx').focus({preventScroll:true})};$('nx').onclick=()=>slide(si+1);$('pv').onclick=()=>slide(si-1);$('sx').onclick=()=>$('story').hidden=true;
-addEventListener('keydown',e=>{if($('story').hidden)return;if(e.key=='ArrowLeft')slide(si+1);if(e.key=='ArrowRight')slide(si-1);if(e.key=='Escape')$('story').hidden=true});
+$('recap').onclick=()=>{$('story').hidden=false;slide(0);$('sx').focus({preventScroll:true})};$('sx').onclick=()=>leave(1);
+// Like a story: left side forward, right side back, a slide up or down leaves
+{const e=$('story');let p=null;e.onpointerdown=v=>{if(v.target.closest('#sx')||e.classList.contains('out')||p)return;p={x:v.clientX,y:v.clientY,t:Date.now(),id:v.pointerId,drag:false};e.setPointerCapture(v.pointerId)};
+ e.onpointermove=v=>{if(!p||v.pointerId!=p.id)return;const x=v.clientX-p.x,y=v.clientY-p.y;if(!p.drag&&Math.abs(y)>12&&Math.abs(y)>Math.abs(x)*1.2){p.drag=true;e.className=''}if(p.drag){e.style.transform=`translateY(${y}px)`;e.style.borderRadius=Math.min(28,Math.abs(y)/4)+'px'}};
+ const done=(v,cancel)=>{if(!p||v.pointerId!=p.id)return;const q=p,x=v.clientX-q.x,y=v.clientY-q.y;p=null;if(q.drag){if(!cancel&&(Math.abs(y)>110||Math.abs(y)>30&&Math.abs(y)/(Date.now()-q.t)>.6))leave(Math.sign(y));else{e.className='back';e.style.transform='';e.style.borderRadius='';setTimeout(()=>e.classList.remove('back'),260)}return}
+  if(!cancel&&Math.hypot(x,y)<12){const r=e.getBoundingClientRect();slide(si+(v.clientX-r.left<r.width*.62?1:-1))}};e.onpointerup=v=>done(v);e.onpointercancel=v=>done(v,true)}
+addEventListener('keydown',e=>{if($('story').hidden)return;if(e.key=='ArrowLeft')slide(si+1);if(e.key=='ArrowRight')slide(si-1);if(e.key=='Escape')leave(1)});
 
 // ---- drawing ----
 const O=()=>st.me=='N'?'S':'N',who=k=>k==st.me?'אצלי':k=='N'?'אצלו':'אצלה';

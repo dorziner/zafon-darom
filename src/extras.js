@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, BackHandler, PanResponder, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 import { rpc } from './api';
 import { BIG, CARD, HB, MOODS, MOON, SKY, SUN } from './pictures';
@@ -101,6 +101,17 @@ export const RecapCard = ({ st, onPress }) => <Pressable accessibilityRole="butt
 export function Story({ st, meet, close, Pic, Duo, top, bottom }) {
   const [i, setI] = useState(0), q = recapOf(st), up = useRef(new Animated.Value(0)).current;
   useEffect(() => { up.setValue(0); Animated.timing(up, { toValue: 1, duration: 600, useNativeDriver: true }).start(); }, [i]);
+  // Like a story: left side forward, right side back, a slide up or down leaves
+  const { height: tall } = useWindowDimensions(), drag = useRef(new Animated.Value(0)).current, last = useRef(1), leave = useRef(), leaving = useRef(false);
+  leave.current = dir => { if (leaving.current) return; leaving.current = true; Animated.timing(drag, { toValue: dir * tall, duration: 220, useNativeDriver: true }).start(close); };
+  const go = d => { if (i + d > last.current) leave.current(1); else setI(Math.max(0, i + d)); };
+  const pan = useRef(PanResponder.create({
+    onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dy) > 12 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2,
+    onPanResponderMove: (_, g) => { if (!leaving.current) drag.setValue(g.dy); },
+    onPanResponderRelease: (_, g) => { if (Math.abs(g.dy) > 110 || (Math.abs(g.vy) > 0.6 && Math.abs(g.dy) > 30)) leave.current(Math.sign(g.dy)); else Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start(); },
+    onPanResponderTerminate: () => Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start(),
+  })).current;
+  useEffect(() => { const b = BackHandler.addEventListener('hardwareBackPress', () => { leave.current(1); return true; }); return () => b.remove(); }, []);
   const mid = { textAlign: 'center' }, big = n => <T hand s={112} style={mid}>{String(n)}</T>, H = t => <T hand s={43} style={mid}>{t}</T>, S = t => <T bold s={18} style={mid}>{t}</T>;
   const pics = [...new Set([...st.kept.map(x => x.id), st.N?.id, st.S?.id])].filter(Boolean).slice(0, 4), j = st.moments.find(x => x.ok), N = st.me === 'N', most = Math.max(q.hN, q.hS, 1);
   const bar = (t, n, c) => <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10, width: 290 }}><T bold s={17} style={{ width: 52 }}>{t}</T><View style={{ flex: 1, flexDirection: 'row-reverse' }}><View style={{ height: 18, borderRadius: 9, backgroundColor: c, width: `${n / most * 100}%` }} /></View><T bold s={17} style={{ width: 40, textAlign: 'left' }}>{String(n)}</T></View>;
@@ -111,11 +122,13 @@ export function Story({ st, meet, close, Pic, Duo, top, bottom }) {
     [[[0, '#12383f'], [1, '#2f7a6e']], () => <>{pics.length > 1 && <View style={{ width: 260, height: pics.length > 2 ? 230 : 160 }}>{pics.map((x, n) => <View key={x} style={[{ position: 'absolute', left: [0, 130, 30, 118][n], top: [0, 14, 96, 88][n], width: 124, height: 140, backgroundColor: '#fffaf1', padding: 7, paddingBottom: 24, transform: [{ rotate: ['-8deg', '7deg', '5deg', '-6deg'][n] }] }, shadow]}><Pic id={x} /></View>)}</View>}{big(q.pN + q.pS)}{H(q.pN + q.pS === 1 ? 'תמונה' : 'תמונות')}{S(!(q.pN + q.pS) ? 'החודש רק מתחיל' : q.pN === q.pS ? 'בדיוק אותו מספר. מתואמים.' : (q.pN > q.pS) === N ? (N ? 'צילמת יותר ממנה' : 'צילמת יותר ממנו') : N ? 'היא צילמה יותר ממך' : 'הוא צילם יותר ממך')}</>],
     ...(moods.length || q.g ? [[[[0, '#3b3a78'], [1, '#7a5a9c']], () => <>{H(moods.length ? 'הכי הרבה הייתם' : 'מתחילים ומסיימים ביחד')}{moods.length > 0 && <View style={{ flexDirection: 'row-reverse', gap: 26 }}>{moods.map(([k, w]) => <View key={k} style={{ alignItems: 'center', gap: 8 }}><View style={[{ width: 112, height: 112, borderRadius: 56, borderWidth: 5, borderColor: '#fff', backgroundColor: w[3], alignItems: 'center', justifyContent: 'center' }, shadow]}><SvgXml xml={w[4]} width={76} height={76} /></View><T bold s={17}>{w[k === 'N' ? 1 : 2]}</T></View>)}</View>}{q.g > 0 && S(q.g === 1 ? 'ופעם אחת אמרתם בוקר טוב או לילה טוב' : `ו־${q.g} פעמים אמרתם בוקר טוב או לילה טוב`)}</>]] : []),
     [[[0, '#0d2e38'], [0.6, '#8d5650'], [1, '#b2553c']], () => <>{j && <>{S('והרגע שנשאר')}<View style={[{ borderWidth: 8, borderColor: '#fffaf1', transform: [{ rotate: '-2deg' }] }, shadow]}><Duo n={j.n} s={j.s} w={234} h={234} /></View></>}{H(meet)}{S(q.l ? (q.l === 1 ? 'מכתב אחד, אינסוף געגועים.' : `${q.l} מכתבים, אינסוף געגועים.`) : 'אינסוף געגועים.')}</>]];
-  const [c, body, hearts] = all[i], b = { minHeight: 48, borderRadius: 24, justifyContent: 'center', paddingHorizontal: 20 };
-  return <View style={[StyleSheet.absoluteFill, { zIndex: 14, elevation: 17, paddingTop: top + 14, paddingBottom: bottom + 14, paddingHorizontal: 18, backgroundColor: c[0][1] }]}><Grad key={i} id={'s' + i} c={c} />
+  last.current = all.length - 1;
+  const [c, body, hearts] = all[Math.min(i, last.current)];
+  return <Animated.View {...pan.panHandlers} style={[StyleSheet.absoluteFill, { overflow: 'hidden', borderRadius: drag.interpolate({ inputRange: [-120, 0, 120], outputRange: [28, 0, 28], extrapolate: 'clamp' }), transform: [{ translateY: drag }], zIndex: 14, elevation: 17, paddingTop: top + 14, paddingBottom: bottom + 14, paddingHorizontal: 18, backgroundColor: c[0][1] }]}><Grad key={i} id={'s' + i} c={c} />
     {hearts && <View pointerEvents="none" style={StyleSheet.absoluteFill}>{Array.from({ length: 12 }, (_, n) => <View key={n} style={{ position: 'absolute', left: `${n * 37 % 92}%`, top: `${12 + n * 53 % 74}%`, opacity: 0.5 }}><SvgXml xml={HB} width={18 + n * 7 % 26} height={18 + n * 7 % 26} /></View>)}</View>}
-    <View style={{ flexDirection: 'row-reverse', gap: 5 }}>{all.map((_, n) => <View key={n} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: n <= i ? '#fff' : '#ffffff55' }} />)}</View>
-    <Pressable accessibilityRole="button" accessibilityLabel="סגירה" onPress={close} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: 4 }}><Icon n="x" c="#fff" s={24} /></Pressable>
-    <Animated.View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, opacity: up, transform: [{ translateY: up.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }}>{body()}</Animated.View>
-    <View style={{ flexDirection: 'row-reverse', gap: 10 }}>{i > 0 && <Pressable accessibilityRole="button" onPress={() => setI(i - 1)} style={[b, { backgroundColor: '#ffffff26' }]}><T bold>חזרה</T></Pressable>}<Pressable accessibilityRole="button" onPress={() => i === all.length - 1 ? close() : setI(i + 1)} style={[b, { flex: 1, backgroundColor: P }]}><T bold c={INK} style={mid}>{i === all.length - 1 ? 'לסיום' : 'הלאה'}</T></Pressable></View></View>;
+    <View pointerEvents="none" style={{ flexDirection: 'row-reverse', gap: 5 }}>{all.map((_, n) => <View key={n} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: n <= i ? '#fff' : '#ffffff55' }} />)}</View>
+    <Animated.View pointerEvents="none" style={{ flex: 1, paddingTop: 48, alignItems: 'center', justifyContent: 'center', gap: 10, opacity: up, transform: [{ translateY: up.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }}>{body()}</Animated.View>
+    <View pointerEvents="none" style={{ height: 48, justifyContent: 'center' }}>{i === 0 && <T s={15} style={mid}>לחיצה משמאל ממשיכה, החלקה למטה סוגרת</T>}</View>
+    <View style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]}><Pressable accessibilityRole="button" accessibilityLabel={i === all.length - 1 ? 'לסיום' : 'הלאה'} onPress={() => go(1)} style={{ flex: 62 }} /><Pressable accessibilityRole="button" accessibilityLabel="חזרה" onPress={() => go(-1)} style={{ flex: 38 }} /></View>
+    <Pressable accessibilityRole="button" accessibilityLabel="סגירה" onPress={() => leave.current(1)} hitSlop={8} style={{ position: 'absolute', left: 14, top: top + 24, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon n="x" c="#fff" s={24} /></Pressable></Animated.View>;
 }
