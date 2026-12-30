@@ -268,7 +268,7 @@ const recap=()=>{const d=new Date,key=x=>iso(x).slice(0,7),p=new Date(d.getFullY
  return{m,name:MN[m.slice(5)-1],hN:n('N','heart'),hS:n('S','heart'),pN:n('N','photo'),pS:n('S','photo'),g:n('N','greet')+n('S','greet'),l:n('N','letter')+n('S','letter'),tN:top('N'),tS:top('S')}};
 const HB='<svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z" fill="#ffb3b0"/></svg>';
 const bars=(a,b)=>{const m=Math.max(a,b,1),v=mk('div','vs');for(const[t,n,c]of[['צפון',a,'#8fd0c0'],['דרום',b,'#ffc27a']]){const d=mk('div'),i=mk('i');i.style.cssText=`--w:${n/m*100}%;--b:${c}`;d.append(t,i,String(n));v.append(d)}return v};
-const more1=q=>q.pN==q.pS?'בדיוק אותו מספר. מתואמים.':(q.pN>q.pS)==(st.me=='N')?(st.me=='N'?'צילמת יותר ממנה':'צילמת יותר ממנו'):st.me=='N'?'היא צילמה יותר ממך':'הוא צילם יותר ממך';
+const more1=q=>!(q.pN+q.pS)?'החודש רק מתחיל':q.pN==q.pS?'בדיוק אותו מספר. מתואמים.':(q.pN>q.pS)==(st.me=='N')?(st.me=='N'?'צילמת יותר ממנה':'צילמת יותר ממנו'):st.me=='N'?'היא צילמה יותר ממך':'הוא צילם יותר ממך';
 const slides=()=>{const q=recap(),pics=[...new Set([...st.kept.map(x=>x.id),st.N?.id,st.S?.id])].filter(Boolean).slice(0,4),j=st.moments.find(x=>x.ok),out=[];
  out.push(['linear-gradient(170deg,#7c2f4c,#c4475a 60%,#e88a5e)',()=>{const b=mk('div','bits');b.innerHTML=Array.from({length:12},(_,i)=>HB.replace('<svg',`<svg style="width:${18+i*7%26}px;left:${i*37%92}%;top:${i*53%94}%"`)).join('');return[b,mk('p','','הסיפור של'),mk('h2','',q.name+' שלנו'),mk('p','','חודש אחד, שני קצוות של הארץ.')]}]);
  out.push(['linear-gradient(170deg,#8e2a26,#e2565c)',()=>[mk('p','','שלחתם אחד לשנייה'),mk('div','n',String(q.hN+q.hS)),mk('h2','',q.hN+q.hS==1?'לב':'לבבות'),bars(q.hN,q.hS)]]);
