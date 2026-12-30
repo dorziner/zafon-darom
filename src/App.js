@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, AppState, Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, Vibration, View, useWindowDimensions } from 'react-native';
+import { Animated, AppState, Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, TextInput, Vibration, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -8,14 +8,12 @@ import { Assistant_400Regular } from '@expo-google-fonts/assistant/400Regular';
 import { Assistant_700Bold } from '@expo-google-fonts/assistant/700Bold';
 import Svg, { ClipPath, Defs, Image as SvgImage, Path } from 'react-native-svg';
 import { configured, login, logout, ls, news, rpc, session } from './api';
-import { Background, Envelope, Heart, Icon, Road, Stamp, road } from './art';
+import { Envelope, Heart, Icon, Road, Stamp, road } from './art';
+import { Greet, Hello, Mic, MoodPicker, MoodTag, RecapCard, Recorder, Sky, Story, Tape, Voice, forgetVoices, themeOf, which } from './extras';
+import { Btn, INK, Link, P, PEACH, RED, T, WINE, input, shadow } from './ui';
 import { pick, pickDate, startBackground, updateWidget } from './native';
 
-const P = '#fff6ea', INK = '#33201b', RED = '#f2545b', PEACH = '#ffc99a', WINE = '#8e2a26', M = 6e4, DAY = 1440 * M;
-const shadow = { elevation: 8, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } };
-const T = ({ hand, bold, s = 16, c = P, style, ...p }) => <Text {...p} style={[{ fontFamily: hand ? 'Hand' : bold ? 'Bold' : 'Body', fontSize: s, color: c, textAlign: 'right' }, hand && { lineHeight: s * 1.25, paddingHorizontal: 3 }, style]} />;
-const Btn = ({ label, onPress, busy, style }) => <Pressable accessibilityRole="button" disabled={busy} onPress={onPress} style={({ pressed }) => [{ backgroundColor: RED, borderRadius: 25, minHeight: 50, justifyContent: 'center', opacity: busy ? 0.5 : pressed ? 0.8 : 1 }, shadow, style]}><T bold s={17} c="#2b0a0c" style={{ textAlign: 'center' }}>{label}</T></Pressable>;
-const Link = ({ label, onPress, c = WINE }) => <Pressable accessibilityRole="button" onPress={onPress} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}><T bold s={14} c={c} style={{ textDecorationLine: 'underline', textAlign: 'center' }}>{label}</T></Pressable>;
+const M = 6e4, DAY = 1440 * M;
 const Sure = ({ label, onPress, ...p }) => { const [a, set] = useState(false); useEffect(() => { if (!a) return; const t = setTimeout(() => set(false), 3500); return () => clearTimeout(t); }, [a]); return <Link {...p} label={a ? 'למחוק באמת?' : label} onPress={() => a ? onPress() : set(true)} />; };
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -59,12 +57,11 @@ const Sheet = ({ open, close, title, children }) => <Modal visible={open} transp
   <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#0d2e38e6', justifyContent: 'center', padding: 18, paddingVertical: 44 }}>
     <View style={{ backgroundColor: P, borderRadius: 10, maxHeight: '100%', overflow: 'hidden' }}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 11 }}><T hand s={34} c={INK}>{title}</T>{children}</ScrollView></View>
   </KeyboardAvoidingView></Modal>;
-const input = { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#d3ae92', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, fontFamily: 'Body', color: INK };
 const Opt = ({ on, t, d, onPress }) => <Pressable accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 12, borderWidth: 2, borderColor: on ? RED : '#e3c6ae', backgroundColor: on ? '#ffe9dc' : P, borderRadius: 14, padding: 12 }}>
   <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? '#b8322f' : '#a58a78', padding: 3 }}>{on && <View style={{ flex: 1, borderRadius: 9, backgroundColor: '#b8322f' }} />}</View>
   <View style={{ flex: 1 }}><T bold c={INK}>{t}</T><T s={14} c="#6d5248">{d}</T></View></Pressable>;
 
-function Now({ st, act, camera, love, fly, exit }) {
+function Now({ st, act, camera, love, fly, greet, toast, setMood, setRec }) {
   const [z, setZ] = useState(null), { w, h } = z || { w: 0, h: 0 }, beat = useRef(new Animated.Value(1)).current;
   useEffect(() => { const s = (v, d) => Animated.timing(beat, { toValue: v, duration: d, useNativeDriver: true }), a = Animated.loop(Animated.sequence([s(1.12, 190), s(1.02, 190), s(1, 190), Animated.delay(1800)])); a.start(); return () => a.stop(); }, []);
   const n = st.day ? Math.round((local(st.day) - local(iso(new Date()))) / DAY) : -1, r = z && road(w, h), g = 0.09 + 0.41 * (1 - (n < 0 ? 30 : Math.min(30, n)) / 30) * 0.72;
@@ -72,11 +69,13 @@ function Now({ st, act, camera, love, fly, exit }) {
     <View style={{ flex: 1, borderRadius: 2, overflow: 'hidden', backgroundColor: '#ecd9c4', justifyContent: 'center' }}>{x ? <Pic id={x.id} /> : <T hand s={25} c="#6d5248" style={{ textAlign: 'center' }}>{mine ? 'מה איתך עכשיו?' : 'מחכים לתמונה חדשה'}</T>}</View>
     <View style={{ height: 44, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}><T hand s={24} c={INK}>{(N ? 'צפון, ' : 'דרום, ') + (mine ? 'אצלי' : N ? 'אצלו' : 'אצלה')}</T><T s={14} c="#6d5248">{x ? ago(x.at) : ''}</T></View>
     {x && <Pressable disabled={!mine} accessibilityRole="button" onPress={() => act(() => rpc('keep', { p_id: x.id, p_keep: !x.keep }), x.keep ? 'התמונה תיעלם לבד' : 'התמונה תישמר לתמיד')} hitSlop={10} style={{ position: 'absolute', top: 15, left: 15, backgroundColor: x.keep ? PEACH : '#33201bd9', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 }}><T bold s={13} c={x.keep ? INK : '#fff'}>{x.keep ? 'נשמרת' : left(x.at)}</T></Pressable>}
+    <Tape s={!N} />{x?.v ? <Voice key={x.id} small toast={toast} v={{ ...x.v, id: x.id }} style={{ position: 'absolute', left: 14, bottom: 52 }} /> : x && mine ? <Mic onPress={() => setRec(x.id)} /> : null}<MoodTag m={st.mood?.[k]} k={k} mine={mine} onPress={() => setMood(true)} />
   </View>; };
   const btn = k => { const mine = k === st.me; return <Pressable key={k + 'b'} accessibilityRole="button" onPress={mine ? camera : () => act(() => rpc('ping', { p_kind: 'ask' }), 'הבקשה נשלחה')} style={[{ position: 'absolute', width: 72, alignItems: 'center' }, k === 'N' ? { left: 8, top: '7%' } : { right: 8, bottom: '8%' }]}><View style={[{ width: 58, height: 58, borderRadius: 29, backgroundColor: mine ? PEACH : P, alignItems: 'center', justifyContent: 'center', marginBottom: 5 }, shadow]}><Icon n={mine ? 'cam' : 'eye'} c={INK} /></View><T bold s={14}>{mine ? 'לצלם' : 'מה איתך?'}</T></Pressable>; };
+  const th = themeOf(st), title = th === 'base' ? 'מצפון לדרום' : (th === 'dawn' ? 'בוקר טוב ' : 'לילה טוב ') + (st.me === 'N' ? 'מהדרום' : 'מהצפון');
   const dot = (f, c) => { const [x, y] = r.at(f); return <View style={{ position: 'absolute', left: x - 9, top: y - 9, width: 18, height: 18, borderRadius: 9, borderWidth: 3, borderColor: P, backgroundColor: c }} />; };
   return <View style={{ flex: 1 }}>
-    <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 6 }}><T hand s={32}>מצפון לדרום</T>{exit}</View>
+    <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 6 }}><T hand s={title === 'מצפון לדרום' ? 32 : Math.min(29, w ? (w + 0) * 0.074 : 28)} style={{ flexShrink: 1 }} numberOfLines={1}>{title}</T><Greet onPress={greet} /></View>
     <View style={{ flex: 1 }} onLayout={e => setZ({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>{z && <>
       <Road w={w} h={h} d={r.d} />{card('N')}{btn('N')}
       <Pressable accessibilityRole="button" onPress={() => pickDate(st.day && n >= 0 ? local(st.day) : new Date(), new Date(), d => act(() => rpc('day', { p_day: iso(d) }), 'התאריך עודכן אצל שניכם'))} style={{ position: 'absolute', left: 16, right: 16, top: h * 0.425, height: h * 0.15, justifyContent: 'space-between' }}><T hand s={27}>{n < 0 ? 'מתי' : n === 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'עוד יומיים' : `עוד ${n} ימים`}</T><T hand s={27} style={{ textAlign: 'left' }}>{n < 0 ? 'נפגשים?' : n < 2 ? 'נפגשים' : 'ואנחנו ביחד'}</T></Pressable>
@@ -89,17 +88,19 @@ function Now({ st, act, camera, love, fly, exit }) {
 const Page = ({ title, sub, children }) => <ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: 30 }}><T hand s={42}>{title}</T><T s={17} style={{ marginBottom: 16 }}>{sub}</T>{children}</ScrollView>;
 const None = ({ t }) => <T hand s={24} style={{ textAlign: 'center', paddingVertical: 40 }}>{t}</T>;
 
-function Jar({ st, act, W }) {
+function Jar({ st, act, W, exit, toast, setStory }) {
   const [b, setB] = useState(false), full = W - 36, half = (full - 14) / 2;
   const frame = (key, i, kids) => { const w = i ? half : full; return <View key={key} style={[{ width: w, backgroundColor: P, borderRadius: 4, padding: 8, transform: [{ rotate: i ? (i % 2 ? '1.6deg' : '-1.5deg') : '0.8deg' }] }, shadow]}>{kids(w - 16, i ? w - 16 : (w - 16) * 0.75)}</View>; };
   const seg = (v, t) => <Pressable accessibilityRole="button" accessibilityState={{ selected: b === v }} onPress={() => setB(v)} style={{ flex: 1, minHeight: 44, borderRadius: 22, justifyContent: 'center', backgroundColor: b === v ? P : 'transparent' }}><T bold c={b === v ? INK : P} style={{ textAlign: 'center' }}>{t}</T></Pressable>;
   const grid = { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 14, rowGap: 20, marginTop: 24 };
   return <Page title="הרגעים שלנו" sub="רק מה שבחרתם לשמור נשאר כאן.">
-    <View style={{ flexDirection: 'row-reverse', backgroundColor: '#0000003d', borderRadius: 26, padding: 4, marginBottom: 16 }}>{seg(false, 'ביחד')}{seg(true, 'תמונות שמורות')}</View>
-    {b ? st.kept.length ? <View style={grid}>{st.kept.map((q, i) => frame(q.id, i, (w, h) => <><View style={{ width: w, height: h, backgroundColor: '#ecd9c4' }}><Pic id={q.id} /></View><T hand s={20} c={INK} style={{ marginTop: 7 }}>{(q.side === 'N' ? 'צפון, ' : 'דרום, ') + stamp(q.at)}</T>{q.side === st.me && <Sure label="להסיר" onPress={() => act(() => rpc('keep', { p_id: q.id, p_keep: false }), 'התמונה הוסרה')} />}</>))}</View> : <None t="עוד לא שמרתם תמונות" />
+    <RecapCard st={st} onPress={() => setStory(true)} />
+    <View style={{ flexDirection: 'row-reverse', backgroundColor: '#143f45', borderRadius: 26, padding: 4, marginBottom: 16 }}>{seg(false, 'ביחד')}{seg(true, 'תמונות שמורות')}</View>
+    {b ? st.kept.length ? <View style={grid}>{st.kept.map((q, i) => frame(q.id, i, (w, h) => <><View style={{ width: w, height: h, backgroundColor: '#ecd9c4' }}><Pic id={q.id} /></View><T hand s={20} c={INK} style={{ marginTop: 7 }}>{(q.side === 'N' ? 'צפון, ' : 'דרום, ') + stamp(q.at)}</T>{q.v && <Voice v={{ ...q.v, id: q.id }} small={i > 0} toast={toast} style={{ marginTop: 8 }} />}{q.side === st.me && <Sure label="להסיר" onPress={() => act(() => rpc('keep', { p_id: q.id, p_keep: false }), 'התמונה הוסרה')} />}</>))}</View> : <None t="עוד לא שמרתם תמונות" />
       : <><Btn label="לשמור את הרגע הנוכחי" onPress={() => act(() => rpc('moment'), v => v ? 'הרגע נשמר' : 'נשלח לאישור של הצד השני')} />
         {st.moments.length ? <View style={grid}>{st.moments.map((j, i) => frame(j.id, i, (w, h) => <><Duo n={j.n} s={j.s} w={w} h={h} /><T hand s={20} c={INK} style={{ marginTop: 7 }}>{stamp(j.at)}</T>
           {!j.ok && !j.mine ? <><Btn label="לאשר ולשמור" style={{ minHeight: 44 }} onPress={() => act(() => rpc('answer', { p_id: j.id, p_yes: true }), 'הרגע נשמר')} /><Link label="לא הפעם" onPress={() => act(() => rpc('answer', { p_id: j.id, p_yes: false }))} /></> : <Sure label={j.ok ? 'להסיר' : 'מחכה לאישור, לבטל?'} onPress={() => act(() => rpc('answer', { p_id: j.id, p_yes: false }), 'הרגע הוסר')} />}</>))}</View> : <None t="עוד אין רגעים משותפים" />}</>}
+    <View style={{ alignItems: 'center', marginTop: 28 }}>{exit}</View>
   </Page>;
 }
 
@@ -143,11 +144,11 @@ function Login({ done, first }) {
 
 function Main() {
   const { width: W, height: H } = useWindowDimensions(), ins = useSafeAreaInsets();
-  const [st, setSt] = useState(null), [phase, setPhase] = useState('load'), [tab, setTab] = useState('now'), [msg, setMsg] = useState(''), [net, setNet] = useState(true), [fly, setFly] = useState(null), [shot, setShot] = useState(null), [keep, setKeep] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(configured ? '' : 'האפליקציה נבנתה בלי כתובת שרת'), [bye, setBye] = useState(false), [, tick] = useState(0);
+  const [st, setSt] = useState(null), [phase, setPhase] = useState('load'), [tab, setTab] = useState('now'), [msg, setMsg] = useState(''), [net, setNet] = useState(true), [fly, setFly] = useState(null), [shot, setShot] = useState(null), [keep, setKeep] = useState(false), [mood, setMood] = useState(false), [rec, setRec] = useState(null), [recNew, setRecNew] = useState(false), [voice, setVoice] = useState(null), [hello, setHello] = useState(null), [story, setStory] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(configured ? '' : 'האפליקציה נבנתה בלי כתובת שרת'), [bye, setBye] = useState(false), [, tick] = useState(0);
   const tt = useRef(), run = useRef(null), more = useRef(false), bg = useRef(false);
   const toast = useCallback(s => { setMsg(s); clearTimeout(tt.current); tt.current = setTimeout(() => setMsg(''), 2800); }, []);
   const hearts = useCallback(dir => { Vibration.vibrate([0, 60, 60, 120]); setFly({ k: Date.now(), dir }); setTimeout(() => setFly(null), 2100); }, []);
-  const out = useCallback(async m => { await logout(); mem.clear(); setSt(null); setErr(m || ''); setPhase('login'); setTab('now'); }, []);
+  const out = useCallback(async m => { await logout(); mem.clear(); forgetVoices(); setSt(null); setStory(false); setHello(null); setMood(false); setRec(null); setErr(m || ''); setPhase('login'); setTab('now'); }, []);
   // One sync at a time; a change made while one runs triggers another
   const sync = useCallback(() => {
     if (run.current) { more.current = true; return run.current; }
@@ -155,7 +156,8 @@ function Main() {
       if (!await session()) { setPhase('login'); return; }
       const s = await rpc('state'); setNet(true); setSt(s); setPhase('in'); tick(x => x + 1);
       const live = new Set([s.N?.id, s.S?.id, ...s.kept.map(x => x.id), ...s.moments.flatMap(x => [x.n, x.s])]); for (const k of mem.keys()) if (!live.has(k)) mem.delete(k);
-      const n = await news(s); if (n.length) { if (n.some(x => x.heart)) hearts(s.me === 'N' ? -1 : 1); toast(n[0].t); }
+      const o = s.me === 'N' ? 'S' : 'N', g = s.greet?.[o]; if (themeOf(s) !== 'base' && await ls.get('zd-greet') !== g.at) { await ls.set('zd-greet', g.at); setHello({ k: g.k, from: o, id: g.at }); }
+      const n = (await news(s)).filter(x => !x.greet); if (n.length) { if (n.some(x => x.heart)) hearts(s.me === 'N' ? -1 : 1); toast(n[0].t); }
       if (!bg.current) { bg.current = true; startBackground().catch(() => {}); }
       updateWidget(s).catch(() => {});
     } catch (e) { if (e.message === 'not allowed') await out('המייל הזה לא מוגדר באפליקציה'); else if (e.message === 'out') await out(); else { setNet(false); setPhase(p => p === 'load' ? 'wait' : p); } } } while (more.current); })().finally(() => { run.current = null; });
@@ -163,19 +165,26 @@ function Main() {
   useEffect(() => { if (configured) sync(); else setPhase('login'); const i = setInterval(() => { if (AppState.currentState === 'active' && configured) sync(); }, 12e3), a = AppState.addEventListener('change', s => s === 'active' && configured && sync()); return () => { clearInterval(i); a.remove(); }; }, []);
   useEffect(() => { if (!bye) return; const t = setTimeout(() => setBye(false), 3000); return () => clearTimeout(t); }, [bye]);
   const act = async (fn, ok) => { try { const v = await fn(); const m = typeof ok === 'function' ? ok(v) : ok; if (m) toast(m); await sync(); return true; } catch (e) { toast(e.message === 'already saved' ? 'הרגע הזה כבר שמור' : e.message === 'need both photos' ? 'צריך תמונה משני הצדדים' : 'לא הצליח, נסה שוב כשיש קליטה'); return false; } };
-  const camera = async () => { try { const p = await pick('camera', 1000); if (p) { setKeep(false); setShot(p); } } catch (e) { toast(e.message === 'denied' ? 'צריך לאשר גישה למצלמה בהגדרות' : 'הצילום לא הצליח, נסה שוב'); } };
-  const send = async () => { setBusy(true); if (await act(() => rpc('photo', { p_data: shot, p_keep: keep }), keep ? 'נשלחה ונשמרה לתמיד' : 'נשלחה, תיעלם אחרי 24 שעות')) setShot(null); setBusy(false); };
+  const camera = async () => { try { const p = await pick('camera', 1000); if (p) { setKeep(false); setVoice(null); setRecNew(false); setShot(p); } } catch (e) { toast(e.message === 'denied' ? 'צריך לאשר גישה למצלמה בהגדרות' : 'הצילום לא הצליח, נסה שוב'); } };
+  const send = async () => { setBusy(true); if (await act(() => rpc('photo2', { p_data: shot, p_keep: keep, p_voice: voice }), keep ? 'נשלחה ונשמרה לתמיד' : 'נשלחה, תיעלם אחרי 24 שעות')) setShot(null); setBusy(false); };
   const love = () => { hearts(st.me === 'N' ? 1 : -1); act(() => rpc('ping', { p_kind: 'heart' }), st.me === 'N' ? 'שלחת לה לב' : 'שלחת לו לב'); };
+  const greet = () => { const w = which(); act(() => rpc('greet', { p_k: w }), (w === 'dawn' ? 'שלחת בוקר טוב. השמיים ' : 'שלחת לילה טוב. השמיים ') + (st.me === 'N' ? 'אצלה' : 'אצלו') + (w === 'dawn' ? ' הפכו לזריחה' : ' התמלאו בכוכבים')); };
+  const saveMood = (k, x) => { setMood(false); act(() => rpc('mood', { p_k: k, p_x: x }), k || x ? 'המצב שלך עודכן' : 'המצב הוסר'); };
+  const days = st?.day ? Math.round((local(st.day) - local(iso(new Date()))) / DAY) : -1, meet = days < 0 ? 'מתי נפגשים?' : days === 0 ? 'היום נפגשים' : days === 1 ? 'מחר נפגשים' : (days === 2 ? 'עוד יומיים' : `עוד ${days} ימים`) + '\nואנחנו ביחד';
   const exit = <Pressable accessibilityRole="button" onPress={() => bye ? out() : setBye(true)} style={{ minHeight: 44, borderRadius: 22, backgroundColor: '#ffffff24', paddingHorizontal: 14, justifyContent: 'center' }}><T bold s={14}>{bye ? 'לצאת באמת?' : 'יציאה'}</T></Pressable>;
   const nav = (k, t, i) => { const on = tab === k; return <Pressable key={k} testID={'t-' + k} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setTab(k)} style={{ flex: 1, alignItems: 'center', paddingVertical: 5, borderRadius: 21, backgroundColor: on ? '#fbd9c0' : P }}><Icon n={i} s={24} c={on ? WINE : '#6d5248'} /><T bold s={13} c={on ? WINE : '#6d5248'}>{t}</T></Pressable>; };
-  return <View style={{ flex: 1, backgroundColor: '#0d2e38' }}><StatusBar style="light" /><Background w={W} h={Math.max(H, 600) + ins.top + ins.bottom} />
+  return <View style={{ flex: 1, backgroundColor: '#0d2e38' }}><StatusBar style="light" /><Sky t={themeOf(st)} w={W} h={Math.max(H, 600) + ins.top + ins.bottom} />
     <View style={{ flex: 1, paddingTop: ins.top + 10, paddingBottom: ins.bottom + 8 }}>
       {phase === 'login' ? <Login key={err} first={err} done={sync} /> : !st ? <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><Heart />{!net && <T style={{ marginTop: 14 }}>אין חיבור כרגע, מנסה שוב</T>}</View> : <>
-        <View style={{ flex: 1 }}>{tab === 'now' ? <Now {...{ st, act, camera, love, fly, exit }} /> : tab === 'jar' ? <Jar {...{ st, act, W }} /> : <Letters {...{ st, act, toast, W }} />}</View>
+        <View style={{ flex: 1 }}>{tab === 'now' ? <Now {...{ st, act, camera, love, fly, greet, toast, setMood, setRec }} /> : tab === 'jar' ? <Jar {...{ st, act, W, exit, toast, setStory }} /> : <Letters {...{ st, act, toast, W }} />}</View>
         {!net && <T s={14} style={{ textAlign: 'center', paddingVertical: 4 }}>אין חיבור כרגע, מנסה שוב</T>}
         <View style={[{ flexDirection: 'row-reverse', marginHorizontal: 16, marginTop: 6, backgroundColor: P, borderRadius: 26, padding: 5 }, shadow]}>{nav('now', 'עכשיו', 'cam')}{nav('jar', 'רגעים', 'jar')}{nav('letters', 'מכתבים', 'mail')}</View></>}
     </View>
-    <Sheet open={!!shot} close={() => setShot(null)} title="לשלוח את זה?">{shot && <Image source={{ uri: shot }} accessibilityLabel="התמונה שצילמת" style={{ width: '100%', height: Math.min(300, H * 0.36), borderWidth: 8, borderColor: '#fff' }} resizeMode="cover" />}<Opt on={!keep} onPress={() => setKeep(false)} t="נעלמת לבד" d="נמחקת אצל שניכם אחרי 24 שעות" /><Opt on={keep} onPress={() => setKeep(true)} t="נשמרת לתמיד" d="נכנסת לתמונות השמורות" /><Btn label="לשלוח" busy={busy} onPress={send} /><Link label="ביטול" onPress={() => setShot(null)} /></Sheet>
+    <Sheet open={!!shot} close={() => setShot(null)} title={recNew ? 'כמה מילים ממך' : 'לשלוח את זה?'}>{recNew ? <Recorder done={v => { setVoice(v); setRecNew(false); }} close={() => setRecNew(false)} /> : <>{shot && <Image source={{ uri: shot }} accessibilityLabel="התמונה שצילמת" style={{ width: '100%', height: Math.min(300, H * 0.36), borderWidth: 8, borderColor: '#fff' }} resizeMode="cover" />}<Opt on={!keep} onPress={() => setKeep(false)} t="נעלמת לבד" d="נמחקת אצל שניכם אחרי 24 שעות" /><Opt on={keep} onPress={() => setKeep(true)} t="נשמרת לתמיד" d="נכנסת לתמונות השמורות" />{voice ? <><Voice v={voice} toast={toast} /><Link label="להסיר הקלטה" onPress={() => setVoice(null)} /></> : <Pressable accessibilityRole="button" onPress={() => setRecNew(true)} style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: '#c98f6c', borderRadius: 14, minHeight: 48, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icon n="mic" s={22} c={WINE} /><T bold c={WINE}>להוסיף הודעה קולית</T></Pressable>}<Btn label="לשלוח" busy={busy} onPress={send} /><Link label="ביטול" onPress={() => setShot(null)} /></>}</Sheet>
+    <Sheet open={mood && !!st} close={() => setMood(false)} title="איך אני עכשיו?">{mood && st && <MoodPicker me={st.me} m={st.mood?.[st.me]} set={saveMood} close={() => setMood(false)} />}</Sheet>
+    <Sheet open={!!rec} close={() => setRec(null)} title="כמה מילים ממך">{rec && <Recorder close={() => setRec(null)} done={v => { const id = rec; setRec(null); act(() => rpc('voice_set', { p_id: id, p_voice: v }), 'ההקלטה נדבקה לתמונה'); }} />}</Sheet>
+    {story && st && <Story st={st} meet={meet} close={() => setStory(false)} Pic={Pic} Duo={Duo} top={ins.top} bottom={ins.bottom} />}
+    {hello && <Hello key={hello.id} k={hello.k} from={hello.from} done={() => setHello(null)} />}
     {!!msg && <View pointerEvents="none" accessibilityLiveRegion="polite" style={[{ position: 'absolute', zIndex: 20, top: ins.top + 10, left: 18, right: 18, backgroundColor: INK, borderRadius: 24, padding: 13 }, shadow, { elevation: 20 }]}><T bold c="#fff" style={{ textAlign: 'center' }}>{msg}</T></View>}
   </View>;
 }

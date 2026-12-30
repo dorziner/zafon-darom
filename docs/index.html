@@ -28,19 +28,45 @@ h1,h2,p{margin:0}h1,h2,.hand{font-family:"Gveret Levin",Assistant,cursive;font-w
 </head>
 <body>
 <div class="app">
-<svg id="bg" viewBox="0 0 390 760" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0d2e38"/><stop offset=".3" stop-color="#2b5a63"/><stop offset=".5" stop-color="#8d5650"/><stop offset="1" stop-color="#b2553c"/></linearGradient></defs><rect width="390" height="760" fill="url(#sky)"/><g id="stars" fill="#fff"></g>
-<path d="M0 250Q70 185 160 240T390 190V400H0z" fill="#2a5a5b"/><path d="M0 310Q110 235 220 300T390 270V400H0z" fill="#1c4749"/><path d="M0 352Q90 318 200 345T390 330V440H0z" fill="#5d423f"/>
-<path d="M0 440L70 412L150 440L235 405L310 432L390 410V760H0z" fill="#8f4334"/><path d="M0 545Q120 470 240 535T390 505V760H0z" fill="#7c3528"/><path d="M0 650Q150 575 270 640T390 620V760H0z" fill="#64271f"/></svg>
+<style>
+.app{--k1:#0d2e38;--k2:#2b5a63;--k3:#8d5650;--k4:#b2553c;--h1:#2a5a5b;--h2:#1c4749;--h3:#5d423f;--d1:#8f4334;--d2:#7c3528;--d3:#64271f}
+.app.dawn{--k1:#1d5470;--k2:#e58a62;--k3:#f3b071;--k4:#d97a4c;--h1:#4a8379;--h2:#2f6a62;--h3:#8a5a48;--d1:#b0583d;--d2:#97452f;--d3:#7a3325}
+.app.dark{--k1:#050b1f;--k2:#14234a;--k3:#33284f;--k4:#3a2240;--h1:#17304a;--h2:#0f2438;--h3:#2a2038;--d1:#45263a;--d2:#361c2f;--d3:#261425}
+#bg *{transition:fill 1.6s,stop-color 1.6s,opacity 1.6s,transform 2.2s cubic-bezier(.2,.7,.3,1)}
+#sun,#moon{opacity:0;transform:translateY(130px)}.dawn #sun,.dark #moon{opacity:1;transform:none}#more,#shoot{opacity:0}.dark #more{opacity:.9}.dawn #stars{opacity:.25}
+.win{fill:#c79a5c}.dark .win{fill:#ffd76a}.fire{fill:#ffb35c;opacity:0}.dark .fire{opacity:.3}
+#birds{opacity:0;stroke:#fff6ea;stroke-width:1.800;fill:none;stroke-linecap:round}.dawn #birds{opacity:.85}
+.dark #shoot{animation:shoot 7s 1.5s infinite}@keyframes shoot{0%,100%{opacity:0;transform:none}2%{opacity:1}9%{opacity:0;transform:translate(90px,30px)}}
+</style>
+<svg id="bg" viewBox="0 0 390 760" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop style="stop-color:var(--k1)"/><stop offset=".3" style="stop-color:var(--k2)"/><stop offset=".5" style="stop-color:var(--k3)"/><stop offset="1" style="stop-color:var(--k4)"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffe9b0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd48a" stop-opacity=".5"/><stop offset="1" stop-color="#ffb978" stop-opacity="0"/></radialGradient><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".13"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient></defs><rect width="390" height="760" fill="url(#sky)"/><g id="stars" fill="#fff"></g><g id="more" fill="#fff"></g><path id="shoot" d="M150 26l46 15" stroke="#fff" stroke-width="2" stroke-linecap="round"/><g id="sun"><circle cx="44" cy="236" r="170" fill="url(#glow)"/><circle cx="44" cy="236" r="30" fill="#fff3cf"/></g><path id="birds" d="M8 84q5-6 9 0q4-6 9 0M28 72q4-5 7 0q3-5 7 0M142 62q4-5 7 0q3-5 7 0"/><g id="moon"><circle cx="40" cy="206" r="46" fill="#dfe6ff" opacity=".12"/><path d="M46 184a22 22 0 1 0 17 34a19 19 0 0 1-17-34z" fill="#fff0c4"/></g>
+<path d="M0 250Q70 185 160 240T390 190V400H0z" style="fill:var(--h1)"/><path d="M0 250Q70 185 160 240T390 190V400H0z" fill="url(#shade)"/><path d="M0 310Q110 235 220 300T390 270V400H0z" style="fill:var(--h2)"/><path d="M0 310Q110 235 220 300T390 270V400H0z" fill="url(#shade)"/><g id="vill"><path d="M8 306v-34q5 14 0 34M8 272q-5 16 0 34M22 303v-24q4 10 0 24M22 279q-4 12 0 24" fill="#0d3634" stroke="#0d3634" stroke-width="3"/><path d="M58 292v-11h15v11zM76 291v-9h12v9z" fill="#e9d3b4"/><path d="M56 282l9.500-8 9.500 8zM74 283l8-7 8 7z" fill="#b8543c"/><path class="win" d="M63 285h4v4h-4zM80 285h3.500v3.500H80z"/></g><path d="M0 352Q90 318 200 345T390 330V440H0z" style="fill:var(--h3)"/><path d="M0 352Q90 318 200 345T390 330V440H0z" fill="url(#shade)"/>
+<path d="M0 440L70 412L150 440L235 405L310 432L390 410V760H0z" style="fill:var(--d1)"/><path d="M0 440L70 412L150 440L235 405L310 432L390 410V760H0z" fill="url(#shade)"/><g><path d="M372 446q-2-14 1-26M373 432l8-9M373 436l-8-8" stroke="#4a2018" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M352 424q6-13 21-11 16-3 20 11-20-5-41 0z" fill="#5d6636"/></g><path d="M0 545Q120 470 240 535T390 505V760H0z" style="fill:var(--d2)"/><path d="M0 545Q120 470 240 535T390 505V760H0z" fill="url(#shade)"/><path d="M0 650Q150 575 270 640T390 620V760H0z" style="fill:var(--d3)"/><path d="M0 650Q150 575 270 640T390 620V760H0z" fill="url(#shade)"/><g transform="translate(-6 112)"><circle class="fire" cx="352" cy="520" r="30"/><path d="M332 528l20-28 20 28z" fill="#e8a35c"/><path d="M352 500l20 28h-13z" fill="#b8693a"/><path d="M352 508l5 20h-10z" fill="#4a2018"/></g></svg>
 <style>
 #now{display:grid;grid-template-rows:auto minmax(0,1fr);padding:12px 0 8px}
 header{display:flex;justify-content:space-between;align-items:center;padding:0 18px 6px}header h1{font-size:32px}
-#swap{font-size:14px;font-weight:600;background:#ffffff24;border-radius:22px;padding:0 14px}
+#swap{display:block;margin:30px auto 0;font-size:14px;font-weight:700;text-decoration:underline;padding:0 14px}#hello,#story{position:fixed!important;max-width:480px;margin:auto}#story{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}#sx{top:calc(10px + max(14px,env(safe-area-inset-top)))}#greet{display:flex;align-items:center;gap:5px;font:400 21px/1 "Gveret Levin",Assistant,cursive;background:linear-gradient(180deg,#ffe0b0,#ffb98a);color:var(--ink);border:2px solid #fff8;border-radius:24px;padding:0 13px 0 6px;box-shadow:0 5px 14px #0004}#greet.n{background:linear-gradient(180deg,#41558f,#26335f);color:#fff6ea}#greet svg{width:30px;height:30px}
 #stage{position:relative}
 #road{position:absolute;inset:0;width:100%;height:100%}
 .card{position:absolute;width:calc(100% - 104px);height:41%;background:var(--paper);color:var(--ink);padding:8px 8px 0;border-radius:4px;box-shadow:0 12px 26px #0006;display:grid;grid-template-rows:minmax(0,1fr) 44px}
 .card.n{top:4px;right:16px;transform:rotate(1.2deg)}.card.s{bottom:6px;left:16px;transform:rotate(-1.4deg)}
 .pic{overflow:hidden;border-radius:2px;background:#ddd}.pic svg,.pic img{width:100%;height:100%;object-fit:cover;display:block}
 .card .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 6px}.cap h2{font-size:25px}.cap span{font-size:14px;color:#6d5248}
+.act{text-shadow:0 1px 4px #000a}.card{background:linear-gradient(160deg,#fffaf1,#fdeedd);box-shadow:0 1px 0 #fff inset,0 14px 30px #0006,0 3px 6px #0003}
+.card::before{content:"";position:absolute;z-index:2;top:-9px;left:calc(50% - 6px);width:78px;height:22px;background:repeating-linear-gradient(90deg,#fff5 0 7px,#fff0 7px 14px),#f2a77ed9;transform:rotate(-4deg);box-shadow:0 2px 4px #0002}
+.card.s::before{background:repeating-linear-gradient(90deg,#fff5 0 7px,#fff0 7px 14px),#6fb0a6d9;transform:rotate(3deg)}
+.card .pic{box-shadow:0 0 0 1px #0000001a}.keep em{backdrop-filter:none;background:#2a1a16b8}
+header{gap:8px}header h1,#greet{white-space:nowrap}.dawn header h1,.dark header h1{font-size:min(29px,7.4vw)}#now .act{text-shadow:0 1px 3px #0009,0 0 8px #0008}#greet{flex:none}
+.act i{box-shadow:0 2px 0 #fff inset,0 7px 16px #0005}
+.vo{display:flex;align-items:center;gap:8px;background:#2a1a16d9;color:#fff;border-radius:24px;min-height:44px;padding:4px 14px 4px 5px;font-size:13px;font-weight:700;direction:ltr;box-shadow:0 4px 10px #0005}
+.vo b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--heart)}.vo b svg{width:18px;height:18px}.vo u{display:flex;align-items:center;gap:2px;height:26px;text-decoration:none}.vo u i{width:3px;border-radius:2px;background:#fff;opacity:.45}.vo u i.on{opacity:1;background:var(--peach)}
+.card .vo{position:absolute;z-index:2;left:14px;bottom:52px}.card .vo.rec{background:#fff6eaf0;color:var(--ink);padding:4px 5px;min-width:44px}.card .vo.rec b{background:#fbd9c0;color:#8e2a26}.card .vo:not(.rec){padding-right:12px;gap:6px}.card .vo span,.card .vo u i:nth-child(n+10){display:none}.seg{background:#0d2e38cc}.pair .vo{margin-top:8px;width:100%}.pair .vo u{flex:1}
+.mood span{max-width:172px}
+.mood{position:absolute;z-index:3;right:-12px;bottom:40px;min-height:52px;display:grid;align-items:center;transform:rotate(-4deg)}.card.s .mood{transform:rotate(3deg)}.mood span{display:flex;align-items:center;gap:6px;background:var(--c,#fff6ea);color:var(--ink);font:400 23px/1 "Gveret Levin",Assistant,cursive;border:3px solid #fff;border-radius:22px;padding:4px 8px 4px 14px;box-shadow:0 5px 12px #0006}.mood svg{width:32px;height:32px;flex:none}.mood.empty span{font-size:20px;padding:8px 14px;background:#fff6eaf0;border:2px dashed #c08a69;box-shadow:0 3px 8px #0003}.mood:disabled{cursor:default;opacity:1;color:inherit}
+#md{background:linear-gradient(170deg,#fffaf1,#fbe6d0);border-radius:22px;padding:24px 20px 14px}#md h2{text-align:center;font-size:38px}
+.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;margin:6px 0 8px}.moods button{display:grid;justify-items:center;align-content:start;gap:6px;font-size:14px;font-weight:700;line-height:1.15}
+.moods i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 4px 10px #0003;transition:transform .15s}.moods svg{width:42px;height:42px}.moods button:active i{transform:scale(.9)}.moods [aria-pressed=true] i{border-color:var(--heart);box-shadow:0 0 0 3px #f2545b55}
+#md .no{min-height:40px}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px}.row button{background:var(--ink);color:#fff;border-radius:10px;padding:0 18px;font-weight:700}
 .keep{position:absolute;z-index:1;top:8px;left:8px;min-height:44px;padding:6px;font-size:13px;font-weight:700;line-height:1}
 .keep em{display:flex;align-items:center;gap:5px;font-style:normal;background:#33201bd9;color:#fff;border-radius:14px;padding:6px 10px}.keep.on em{background:var(--peach);color:var(--ink)}.keep svg{width:13px;height:13px}
 .gone{height:100%;display:grid;place-content:center;text-align:center;background:#ecd9c4;color:#6d5248;font-size:26px;padding:10px}
@@ -62,20 +88,20 @@ header{display:flex;justify-content:space-between;align-items:center;padding:0 1
 .wait{display:grid;gap:4px;padding:6px 4px 0}.wait .big{min-height:44px;color:#2b0a0c;text-decoration:none}.lab{font-size:28px;margin:26px 0 0}
 </style>
 <main id="login" hidden><h1>מצפון לדרום</h1><p>המקום של שנינו.</p><form id="lgf"><label for="em">מייל</label><input id="em" type="email" autocomplete="username" required><label for="pw">סיסמה</label><input id="pw" type="password" autocomplete="current-password" required><p id="err" role="alert"></p><button class="big">להיכנס</button></form></main>
-<main id="now" hidden><header><h1>מצפון לדרום</h1><button id="swap">יציאה</button></header>
+<main id="now" hidden><header><h1 id="ttl"></h1><button id="greet"></button></header>
 <div id="stage"><svg id="road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="path" d="M11 27C11 44 16 50 30 50H70C84 50 89 56 89 73" fill="none" stroke="#fff6ea" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
-<section class="card n"><div class="pic" id="picN"></div><button class="keep" id="keepN"></button><div class="cap"><h2 id="whoN"></h2><span id="txtN"></span></div></section>
+<section class="card n"><div class="pic" id="picN"></div><button class="keep" id="keepN"></button><button class="vo" id="voN"></button><button class="mood" id="moodN"></button><div class="cap"><h2 id="whoN"></h2><span id="txtN"></span></div></section>
 <button class="act n" id="actN"></button>
 <button id="days"><span class="hand" id="daysA"></span><span class="hand" id="daysB"></span></button>
 <b class="dot" id="dotN"></b><b class="dot s" id="dotS"></b>
 <button id="love" aria-label="לשלוח לב"><svg viewBox="0 0 24 24"><path d="M12 21.500C5 16 1.500 12.300 1.500 8a5.300 5.300 0 0 1 10.500-1.500A5.300 5.300 0 0 1 22.500 8c0 4.300-3.500 8-10.500 13.500z" fill="#f2545b"/><path d="M5 8.200a2.600 2.600 0 0 1 2.700-2.500" fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round" opacity=".8"/></svg></button>
-<section class="card s"><div class="pic" id="picS"></div><button class="keep" id="keepS"></button><div class="cap"><h2 id="whoS"></h2><span id="txtS"></span></div></section>
+<section class="card s"><div class="pic" id="picS"></div><button class="keep" id="keepS"></button><button class="vo" id="voS"></button><button class="mood" id="moodS"></button><div class="cap"><h2 id="whoS"></h2><span id="txtS"></span></div></section>
 <button class="act s" id="actS"></button></div></main>
 <style>
 .page{overflow-y:auto;padding:20px 18px 28px}.page h1{font-size:42px;padding-inline-start:14px}.page>p{margin:4px 0 18px;font-size:17px}
 #pairs{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;margin-top:26px}
 .pair{background:var(--paper);color:var(--ink);padding:8px 8px 10px;border-radius:4px;box-shadow:0 10px 20px #0005;transform:rotate(-1.500deg)}.pair:nth-child(even){transform:rotate(1.800deg)}.pair:first-child{grid-column:1/-1;transform:rotate(.8deg)}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:#0000003d;border-radius:24px;padding:4px;margin-bottom:18px}.seg button{border-radius:20px;font-weight:700}.seg [aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#143f45;border-radius:24px;padding:4px;margin-bottom:18px}.seg button{border-radius:20px;font-weight:700}.seg [aria-pressed=true]{background:var(--paper);color:var(--ink)}
 .solo{aspect-ratio:1;overflow:hidden}.pair:first-child .solo{aspect-ratio:4/3}.solo svg,.solo img{width:100%;height:100%;object-fit:cover;display:block}
 .pair button{font-size:14px;font-weight:700;color:#8e2a26;text-decoration:underline;padding:0 4px}
 #saved{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px}.none{grid-column:1/-1;text-align:center;font-size:24px;padding:40px 10px}
@@ -97,7 +123,21 @@ header{display:flex;justify-content:space-between;align-items:center;padding:0 1
 .sheet{display:block;border-radius:4px;padding:20px 20px 24px;min-height:168px;box-shadow:0 10px 20px #0005;background:repeating-linear-gradient(var(--paper) 0 33px,#ecd3bd 33px 34px)}
 .sheet b{display:block;font-size:28px;line-height:34px;color:#a5362f}.sheet span{font-size:24px;line-height:34px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
-<main id="jar" class="page" hidden><h1>הרגעים שלנו</h1><p>רק מה שבחרתם לשמור נשאר כאן.</p><div class="seg"><button id="segA" aria-pressed="true">ביחד</button><button id="segB" aria-pressed="false">תמונות שמורות</button></div><div id="together"><button class="big" id="keep">לשמור את הרגע הנוכחי</button><div id="pairs"></div></div><div id="saved" hidden></div></main>
+<main id="jar" class="page" hidden><h1>הרגעים שלנו</h1><p>רק מה שבחרתם לשמור נשאר כאן.</p><style>
+#recap{display:grid;grid-template-columns:1fr 104px;align-items:center;width:100%;min-height:118px;text-align:start;color:#fff6ea;border-radius:20px;padding:14px 18px;margin-bottom:18px;overflow:hidden;position:relative;background:linear-gradient(120deg,#c4475a,#7c2f4c);box-shadow:0 10px 22px #0005}
+#recap b{font:400 31px/1.1 "Gveret Levin",Assistant,cursive;display:block}#recap small{font-size:15px;font-weight:600}#recap svg{width:118px;height:118px;margin:-6px}
+#story{position:absolute;inset:0;z-index:8;display:grid;grid-template-rows:auto 1fr auto;padding:14px 18px 18px;color:#fff6ea;transition:background .5s;overflow:hidden}
+#dots{display:flex;gap:5px}#dots i{flex:1;height:4px;border-radius:2px;background:#fff5}#dots i.on{background:#fff}
+#slide{display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;min-height:0;position:relative}#slide h2{font-size:44px;white-space:pre-line}#slide .n{font:400 118px/1 "Gveret Levin",Assistant,cursive}#slide p{font-size:19px;font-weight:600;max-width:17em}#slide>*{animation:up .6s both}#slide>:nth-child(2){animation-delay:.15s}#slide>:nth-child(3){animation-delay:.3s}#slide>:nth-child(4){animation-delay:.45s}
+#story .nav{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}#story .nav button{font-weight:700;border-radius:24px;padding:0 18px;min-height:48px;background:#ffffff26}#story .nav #nx{background:var(--paper);color:var(--ink)}
+#sx{position:absolute;z-index:2;top:24px;left:14px;width:44px;height:44px;font-size:28px;line-height:1}
+.vs{display:grid;gap:12px;width:min(300px,78vw)}.vs div{display:grid;grid-template-columns:62px 1fr 40px;align-items:center;gap:8px;font-weight:700;font-size:17px}.vs i{height:18px;border-radius:9px;background:var(--b);width:var(--w);animation:grow 1s .4s both}@keyframes grow{from{width:0}}
+.pile{position:relative;width:260px;height:230px}.pile span{position:absolute;width:124px;height:140px;background:#fffaf1;padding:7px 7px 24px;box-shadow:0 10px 20px #0006}.pile svg,.pile img{width:100%;height:100%;object-fit:cover;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px}.two div{display:grid;justify-items:center;gap:8px;font-size:17px;font-weight:700}.two i{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;border:5px solid #fff;box-shadow:0 10px 22px #0005}.two svg{width:76px;height:76px}
+.bits{position:absolute;inset:0;pointer-events:none}.bits svg{position:absolute;opacity:.5}
+</style>
+<button id="recap"><span><b id="rt"></b><small>לבבות, תמונות וכל מה שביניהם</small></span><svg viewBox="0 0 118 118" aria-hidden="true"><g transform="rotate(-12 45 60)"><rect x="18" y="26" width="50" height="60" fill="#fffaf1"/><rect x="23" y="31" width="40" height="40" fill="#3f8a75"/><circle cx="50" cy="43" r="6" fill="#fff3cf"/></g><g transform="rotate(10 78 64)"><rect x="54" y="34" width="50" height="60" fill="#fffaf1"/><rect x="59" y="39" width="40" height="40" fill="#e07a4a"/><circle cx="72" cy="52" r="7" fill="#ffe9b0"/></g><path d="M59 104C48 95 43 89 43 83a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 6-5 12-16 21z" fill="#ff7a7e"/></svg></button>
+<div class="seg"><button id="segA" aria-pressed="true">ביחד</button><button id="segB" aria-pressed="false">תמונות שמורות</button></div><div id="together"><button class="big" id="keep">לשמור את הרגע הנוכחי</button><div id="pairs"></div></div><div id="saved" hidden></div><button id="swap">יציאה</button></main>
 <main id="letters" class="page" hidden><h1>לפתוח כש...</h1><p>מכתבים שמחכים לרגע הנכון.</p><button class="big" id="write">לכתוב מכתב חדש</button><div id="envs"></div></main>
 <style>
 nav{margin:0 16px 4px;background:var(--paper);color:#6d5248;border-radius:26px;display:grid;grid-template-columns:repeat(3,1fr);padding:5px;box-shadow:0 8px 20px #0005}
@@ -119,10 +159,29 @@ dialog textarea{font:24px/1.35 "Gveret Levin",Assistant,cursive}.no{font-weight:
 <button data-v="now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></svg>עכשיו</button>
 <button data-v="jar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h12v14H4zM4 14h12M16 7l4.500 1-2.500 13-9-1.800"/></svg>רגעים</button>
 <button data-v="letters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h18v13H3zM3 6l9 7 9-7"/></svg>מכתבים</button></nav><footer id="net" hidden>אין חיבור כרגע, מנסה שוב</footer></div>
+<style>
+#hello{position:absolute;inset:0;z-index:8;width:100%;border:0;overflow:hidden;color:#fff6ea;display:grid;place-content:center;justify-items:center;gap:4px;animation:hin .6s both}#hello.bye{animation:hout .7s both}
+#hello.dawn{background:linear-gradient(180deg,#1d5470,#e58a62 52%,#ffd08a 74%,#d97a4c)}#hello.dark{background:linear-gradient(180deg,#050b1f,#16264f 60%,#3a2c5a)}
+#hello.dawn b,#hello.dawn small{color:#4a1d16;text-shadow:none}#hello svg{width:210px;height:210px;overflow:visible;animation:rise 1.5s cubic-bezier(.2,.8,.3,1) both}#hello b{font:400 64px/1.1 "Gveret Levin",Assistant,cursive;animation:up .8s .6s both;text-shadow:0 3px 14px #0005}#hello small{font-size:18px;font-weight:600;animation:up .8s .9s both;text-shadow:0 1px 6px #0006}
+#hello .rays{transform-origin:100px 100px;animation:spin 40s linear infinite}#hello .tw{animation:tw 2s infinite alternate}
+@keyframes hin{from{opacity:0}}@keyframes hout{to{opacity:0}}@keyframes rise{from{transform:translateY(170px);opacity:0}}@keyframes up{from{transform:translateY(24px);opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes tw{to{opacity:.25}}
+</style>
+<button id="hello" hidden></button>
+<section id="story" hidden aria-label="סיכום החודש"><div id="dots"></div><button id="sx" aria-label="סגירה">×</button><div id="slide"></div><div class="nav"><button id="pv">חזרה</button><button id="nx"></button></div></section>
 <div id="toast" role="status" hidden></div>
 <input class="vh" type="file" id="file" accept="image/*" capture="user" tabindex="-1" aria-label="תמונה חדשה">
 <input class="vh" type="file" id="lfile" accept="image/*" tabindex="-1" aria-label="תמונה למכתב">
-<dialog id="sd"><form id="sf"><h2>לשלוח את זה?</h2><img id="sp" alt="התמונה שצילמת"><label class="opt"><input type="radio" name="kp" id="kp0" checked>נעלמת לבד<small>נמחקת אצל שניכם אחרי 24 שעות</small></label><label class="opt"><input type="radio" name="kp" id="kp1">נשמרת לתמיד<small>נכנסת ל"תמונות שמורות"</small></label><button class="big">לשלוח</button><button type="button" class="no" id="sno">ביטול</button></form></dialog>
+<dialog id="sd"><form id="sf"><h2>לשלוח את זה?</h2><img id="sp" alt="התמונה שצילמת"><label class="opt"><input type="radio" name="kp" id="kp0" checked>נעלמת לבד<small>נמחקת אצל שניכם אחרי 24 שעות</small></label><label class="opt"><input type="radio" name="kp" id="kp1">נשמרת לתמיד<small>נכנסת ל"תמונות שמורות"</small></label><div id="sv"></div><button class="big">לשלוח</button><button type="button" class="no" id="sno">ביטול</button></form></dialog>
+<dialog id="md"><form id="mf"><h2>איך אני עכשיו?</h2><div class="moods" id="moods"></div><label for="mt">או במילים שלך</label><div class="row"><input id="mt" maxlength="14" autocomplete="off"><button>לשים</button></div><button type="button" class="no" id="mclr">להוריד את המצב</button><button type="button" class="no" id="mno">סגירה</button></form></dialog>
+<style>
+#vd{text-align:center;border-radius:22px;background:linear-gradient(170deg,#fffaf1,#fbe6d0)}#vd p{font-size:16px;margin:4px 0 14px}
+#ring{position:relative;width:132px;height:132px;margin:6px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--heart) var(--p,0%),#ecd3bd 0)}#ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff8ee}
+#rb{position:relative;width:92px;height:92px;border-radius:50%;background:var(--heart);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px #0003}#rb svg{width:42px;height:42px}#ring.on #rb{animation:beat 1.2s infinite}
+#wave{display:flex;justify-content:center;align-items:center;gap:3px;height:44px;margin:8px 0;direction:ltr}#wave i{width:4px;border-radius:2px;background:#d98a6a}
+#vt{font:400 30px/1 "Gveret Levin",Assistant,cursive;min-height:32px}#vbtn{display:grid;gap:8px;margin-top:10px}#vbtn .vo{justify-self:center}#sv .vo{margin:auto}#sv{display:grid;justify-items:center;gap:2px}
+.mic{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:2px dashed #c98f6c;border-radius:14px;font-weight:700;color:#8e2a26;min-height:48px}.mic svg{width:22px;height:22px}
+</style>
+<dialog id="vd"><h2 id="vh">כמה מילים ממך</h2><p id="vp">עד 15 שניות, נדבק לתמונה.</p><div id="ring"><button id="rb"></button></div><div id="wave"></div><div id="vt"></div><div id="vbtn"></div></dialog>
 <dialog id="dlg"><form method="dialog"><h2>מתי נפגשים?</h2><label for="date">תאריך הפגישה הבאה</label><input type="date" id="date"><button class="big">לשמור</button></form></dialog>
 <dialog id="ld"><form id="lf"><h2>מכתב חדש</h2><label for="when">מתי לפתוח</label><select id="when"></select><div id="cw" hidden><label for="cust">שם האירוע</label><input id="cust" maxlength="40"></div><label for="body">מה כתוב בפנים</label><textarea id="body" rows="5" maxlength="600"></textarea><button type="button" class="add" id="addp">להוסיף תמונה</button><div id="prev" hidden><img id="pi" alt="התמונה שתצורף למכתב"><button type="button" id="chg">להחליף</button><button type="button" id="rm">להסיר</button></div><label for="lock">נעול עד תאריך (לא חובה)</label><input type="date" id="lock"><button class="big">לסגור במעטפה</button><button type="button" class="no" id="no">אחר כך</button></form></dialog>
 </div>
@@ -157,10 +216,86 @@ const act=async(fn,ok)=>{try{const v=await fn();if(ok)toast(ok);await sync();ret
 const mem=new Map,img=(el,id)=>{if(el.dataset.i==id)return;el.dataset.i=id;el.replaceChildren();if(!mem.has(id)){const p=rpc('img',{p_id:id});mem.set(id,p);p.catch(()=>mem.delete(id))}
  mem.get(id).then(d=>{if(el.dataset.i!=id||!d)return;const i=new Image;i.alt='תמונה';i.src=d;el.replaceChildren(i)}).catch(()=>delete el.dataset.i)};
 
+// ---- moods, greetings, voice, recap ----
+const HR=36e5,ic=d=>`<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`;
+// [key, his words, her words, colour, icon]
+const MOODS=[
+['miss','מתגעגע','מתגעגעת','#ffd3cd','<path d="M24 41C11 31 6 24.500 6 17a9.500 9.500 0 0 1 18-4 9.500 9.500 0 0 1 18 4c0 7.500-5 14-18 24z" fill="#ec4f59"/><path d="M12 17a5 5 0 0 1 5-5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>'],
+['free','פנוי לשיחה','פנויה לשיחה','#d3ebc6','<path d="M11 7l7-1 4 10-5 4a24 24 0 0 0 11 11l4-5 10 4-1 7a5 5 0 0 1-5 4C20 41 7 28 7 12a5 5 0 0 1 4-5z" fill="#3f9a6b"/><path d="M29 8a12 12 0 0 1 11 11M29 15a5 5 0 0 1 4 4" stroke="#2c7550" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+['busy','עסוק','עסוקה','#fbe1a3','<circle cx="24" cy="24" r="18" fill="#e08a2e"/><circle cx="24" cy="24" r="13.500" fill="#fffaf0"/><path d="M24 15v9l6 4" stroke="#33201b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+['tired','עייף','עייפה','#d5e2f1','<rect x="4" y="14" width="35" height="21" rx="5" fill="#4f7398"/><rect x="40" y="20" width="4" height="9" rx="2" fill="#4f7398"/><rect x="8" y="18" width="27" height="13" rx="2" fill="#fffaf0"/><rect x="10" y="20" width="6" height="9" rx="1" fill="#ec4f59"/><path d="M22 26q2.500-2.500 5 0" stroke="#33201b" stroke-width="2" fill="none" stroke-linecap="round"/>'],
+['happy','שמח','שמחה','#ffeaa8','<circle cx="24" cy="24" r="18" fill="#f7b92f"/><path d="M15 26q9 11 18 0z" fill="#7a3018"/><circle cx="17.500" cy="19" r="2.400" fill="#33201b"/><circle cx="30.500" cy="19" r="2.400" fill="#33201b"/><circle cx="12.500" cy="25" r="2.600" fill="#f2845b" opacity=".7"/><circle cx="35.500" cy="25" r="2.600" fill="#f2845b" opacity=".7"/>'],
+['hungry','רעב','רעבה','#fbd6b3','<path d="M17 15q-4-4 0-9M25 15q-4-4 0-9M33 15q-4-4 0-9" stroke="#b98a6d" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M5 23h38a19 17 0 0 1-38 0z" fill="#d1553a"/><path d="M7 23q4-6 9-3 4-5 9-1 5-4 9 0 5-2 7 4z" fill="#f6d27c"/><rect x="16" y="38" width="16" height="4" rx="2" fill="#a53c27"/>'],
+['road','בדרך','בדרך','#cbe8e3','<path d="M4 34v-8l5-3 5-10h18l7 10 5 3v8z" fill="#2f8b7b"/><path d="M12 23l4-7h7v7zM26 23v-7h5l5 7z" fill="#e4f6f2"/><circle cx="14" cy="34" r="5" fill="#33201b"/><circle cx="34" cy="34" r="5" fill="#33201b"/><circle cx="14" cy="34" r="2" fill="#fff"/><circle cx="34" cy="34" r="2" fill="#fff"/>'],
+['sleep','הולך לישון','הולכת לישון','#dcd6f0','<path d="M27 7a17 17 0 1 0 14 24A15 15 0 0 1 27 7z" fill="#5b5a9c"/><path d="M31 8h7l-7 8h7M40 17h4.500l-4.500 5.500h4.500" stroke="#5b5a9c" stroke-width="2.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/>']];
+const word=(m,k)=>{const q=MOODS.find(x=>x[0]==m.k);return q?q[k=='N'?1:2]:m.x},live=(x,h)=>x&&Date.now()-new Date(x.at)<h*HR;
+const SUN=ic(`<g stroke="#f08a3c" stroke-width="3.500" stroke-linecap="round">${Array.from({length:8},(_,i)=>`<path d="M24 5v5" transform="rotate(${i*45} 24 24)"/>`).join('')}</g><circle cx="24" cy="24" r="10" fill="#f59a2f"/><circle cx="24" cy="24" r="7" fill="#ffd35c"/>`),MOON=ic('<path d="M28 8a17 17 0 1 0 13 23A15 15 0 0 1 28 8z" fill="#ffe9ae"/><circle cx="37" cy="13" r="2" fill="#fff"/><circle cx="42" cy="21" r="1.400" fill="#fff"/>');
+const BIG={dawn:`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#ffe9b0" opacity=".25"/><g class="rays">${Array.from({length:14},(_,i)=>`<path d="M100 8l6 26h-12z" fill="#fff0c4" transform="rotate(${i*360/14} 100 100)"/>`).join('')}</g><circle cx="100" cy="100" r="56" fill="#ffd35c"/><circle cx="100" cy="100" r="47" fill="#ffe9a0"/></svg>`,
+ dark:`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#dfe6ff" opacity=".1"/><path d="M112 32a70 70 0 1 0 56 96A62 62 0 0 1 112 32z" fill="#fff0c4"/>${Array.from({length:26},(_,i)=>`<circle class="tw" style="animation-delay:${i*130%1700}ms" cx="${i*97%330-65}" cy="${i*61%360-90}" r="${i%4?1.8:3}" fill="#fff"/>`).join('')}</svg>`};
+let ht;const hello=(k,from)=>{const h=$('hello');h.className=k;h.innerHTML=BIG[k];h.append(mk('b','',k=='dawn'?'בוקר טוב':'לילה טוב'),mk('small','',from=='N'?'הוא חושב עלייך מהצפון':'היא חושבת עליך מהדרום'));h.hidden=false;const end=()=>{clearTimeout(ht);h.classList.add('bye');ht=setTimeout(()=>h.hidden=true,650)};h.onclick=end;clearTimeout(ht);ht=setTimeout(end,3600)};
+// Morning is offered from 04:00 to 14:00, night the rest of the day
+const which=()=>{const h=new Date().getHours();return h>=4&&h<14?'dawn':'dark'};
+// ---- voice ----
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>',PLAY='<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5l12 7-12 7z"/></svg>',STOP='<svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const MAXS=15,sec=d=>'0:'+String(Math.max(1,Math.round(d))).padStart(2,'0');let au=null,auEnd=null;
+const tunes=new Map,tune=v=>{if(v.a)return Promise.resolve(v.a);if(!tunes.has(v.id)){const p=rpc('voice',{p_id:v.id});tunes.set(v.id,p);p.catch(()=>tunes.delete(v.id))}return tunes.get(v.id)};
+// One player for everything: iPhone lets it play after a download only if the tap itself already started it
+const player=new Audio,HUSH='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const voPill=(b,v)=>{b.className='vo';b.type='button';b.disabled=false;b.setAttribute('aria-label','לשמוע הודעה קולית');const i=mk('b'),u=mk('u');i.innerHTML=PLAY;for(const h of v.w){const x=mk('i');x.style.height=Math.max(4,h*26)+'px';u.append(x)}const t=mk('span','',sec(v.d));b.replaceChildren(i,u,t);
+ b.onclick=async()=>{if(au&&au.b==b){auEnd();return}auEnd?.();const me={b};au=me;i.innerHTML=STOP;
+  auEnd=()=>{player.pause();player.onended=null;au=auEnd=null;i.innerHTML=PLAY;t.textContent=sec(v.d);[...u.children].forEach(x=>x.classList.remove('on'))};
+  const f=()=>{if(au!=me)return;const p=player.currentTime/v.d;[...u.children].forEach((x,n)=>x.classList.toggle('on',n/(b.closest('.card')?9:v.w.length)<p));t.textContent=sec(v.d-player.currentTime);requestAnimationFrame(f)};
+  try{if(!v.a){player.src=HUSH;player.play().catch(()=>{})}const a=await tune(v);if(au!=me)return;if(!a)throw 0;player.src=a;player.onended=()=>au==me&&auEnd();await player.play();f()}catch{if(au==me){auEnd();toast('לא הצלחתי לנגן, נסה שוב')}}}};
+let rec=null;
+const recorder=done=>{const D=$('vd'),ring=$('ring'),rb=$('rb'),end=()=>{if(rec){rec.cancel=true;rec.stop()}auEnd?.();D.close()};let got=null;
+ const btn=(t,c,f)=>{const b=mk('button',c,t);b.type='button';b.onclick=f;return b};
+ const idle=()=>{got=null;ring.hidden=false;ring.classList.remove('on');ring.style.setProperty('--p','0%');rb.innerHTML=MIC;rb.setAttribute('aria-label','להתחיל להקליט');$('vh').textContent='כמה מילים ממך';$('vp').textContent='עד 15 שניות, נדבק לתמונה.';$('wave').replaceChildren();$('vt').textContent='לחיצה מתחילה להקליט';$('vbtn').replaceChildren(btn('ביטול','no',end));rb.onclick=start};
+ const ready=v=>{got=v;ring.hidden=true;$('wave').replaceChildren();$('vh').textContent='ככה זה נשמע';$('vp').textContent='';$('vt').textContent='';const p=mk('button');voPill(p,v);$('vbtn').replaceChildren(p,btn('להדביק לתמונה','big',()=>{auEnd?.();D.close();done(got)}),btn('להקליט שוב','no',()=>{auEnd?.();idle()}),btn('ביטול','no',end))};
+ const start=async()=>{let s;try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch{ring.hidden=true;$('vt').textContent='';$('vp').textContent='אין גישה למיקרופון. אפשר לאשר בהגדרות הטלפון ולנסות שוב.';$('vbtn').replaceChildren(btn('סגירה','no',end));return}
+  if(!D.open){s.getTracks().forEach(t=>t.stop());return}
+  const type=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus',''].find(t=>!t||MediaRecorder.isTypeSupported(t)),m=new MediaRecorder(s,{...(type?{mimeType:type}:{}),audioBitsPerSecond:32000}),ch=[],lv=[],ac=new AudioContext,an=ac.createAnalyser(),bf=new Float32Array(512),t0=Date.now();ac.createMediaStreamSource(s).connect(an);an.fftSize=512;
+  const tk=setInterval(()=>{const d=(Date.now()-t0)/1e3;an.getFloatTimeDomainData(bf);const l=Math.min(1,Math.sqrt(bf.reduce((a,x)=>a+x*x,0)/512)*5);lv.push(l);const x=mk('i');x.style.height=5+l*38+'px';$('wave').append(x);if($('wave').children.length>34)$('wave').firstChild.remove();ring.style.setProperty('--p',d/MAXS*100+'%');$('vt').textContent=sec(d);if(d>=MAXS)stop()},100),stop=()=>m.state!='inactive'&&m.stop();
+  rec={stop,cancel:false};const me=rec;m.ondataavailable=e=>e.data.size&&ch.push(e.data);m.onstop=()=>{clearInterval(tk);s.getTracks().forEach(t=>t.stop());ac.close();rec=null;if(me.cancel)return;const d=(Date.now()-t0)/1e3;if(d<.7)return idle();const f=new FileReader;f.onload=()=>ready({a:f.result,d:Math.min(MAXS,d),w:Array.from({length:22},(_,i)=>Math.max(...lv.slice(i*lv.length/22|0,Math.max(1+(i*lv.length/22|0),(i+1)*lv.length/22|0))))});f.readAsDataURL(new Blob(ch,{type:m.mimeType}))};
+  m.start();ring.classList.add('on');rb.innerHTML=STOP;rb.setAttribute('aria-label','לסיים הקלטה');$('vp').textContent='מקליט. לחיצה מסיימת.';rb.onclick=stop};
+ D.oncancel=e=>{e.preventDefault();end()};idle();D.showModal()};
+let sv=null;const sendVoice=v=>{sv=v;const h=$('sv'),b=mk('button',v?'':'mic');b.type='button';if(v){voPill(b,v);const x=mk('button','no','להסיר הקלטה');x.type='button';x.onclick=()=>{auEnd?.();sendVoice(null)};h.replaceChildren(b,x)}else{b.innerHTML=MIC;b.append('להוסיף הודעה קולית');b.onclick=()=>recorder(sendVoice);h.replaceChildren(b)}};
+const vsig={};const voices=()=>{for(const k of'NS'){const x=st[k],b=$('vo'+k),mine=k==st.me,g=[x?.id,!!x?.v,mine].join();if(vsig[k]==g)continue;if(au?.b==b)auEnd();vsig[k]=g;b.hidden=!x||!x.v&&!mine;if(b.hidden)continue;if(x.v){voPill(b,{...x.v,id:x.id});tune({id:x.id}).catch(()=>{})}
+ else{b.className='vo rec';b.setAttribute('aria-label','להקליט הודעה קולית לתמונה');const i=mk('b');i.innerHTML=MIC;b.replaceChildren(i);b.onclick=()=>recorder(v=>act(()=>rpc('voice_set',{p_id:x.id,p_voice:v}),'ההקלטה נדבקה לתמונה'))}}};
+// ---- monthly recap ----
+const MN=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+// In the first week of a month the finished month is still the one to look at
+const recap=()=>{const d=new Date,key=x=>iso(x).slice(0,7),p=new Date(d.getFullYear(),d.getMonth()-1,1),m=d.getDate()<=7&&st.stats.some(x=>x.m==key(p))?key(p):key(d),a=st.stats.filter(x=>x.m==m),n=(s,k)=>a.find(x=>x.s==s&&x.k==k)?.n||0,top=s=>a.filter(x=>x.s==s&&x.k.startsWith('mood:')).sort((x,y)=>y.n-x.n)[0]?.k.slice(5);
+ return{m,name:MN[m.slice(5)-1],hN:n('N','heart'),hS:n('S','heart'),pN:n('N','photo'),pS:n('S','photo'),g:n('N','greet')+n('S','greet'),l:n('N','letter')+n('S','letter'),tN:top('N'),tS:top('S')}};
+const HB='<svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z" fill="#ffb3b0"/></svg>';
+const bars=(a,b)=>{const m=Math.max(a,b,1),v=mk('div','vs');for(const[t,n,c]of[['צפון',a,'#8fd0c0'],['דרום',b,'#ffc27a']]){const d=mk('div'),i=mk('i');i.style.cssText=`--w:${n/m*100}%;--b:${c}`;d.append(t,i,String(n));v.append(d)}return v};
+const more1=q=>q.pN==q.pS?'בדיוק אותו מספר. מתואמים.':(q.pN>q.pS)==(st.me=='N')?(st.me=='N'?'צילמת יותר ממנה':'צילמת יותר ממנו'):st.me=='N'?'היא צילמה יותר ממך':'הוא צילם יותר ממך';
+const slides=()=>{const q=recap(),pics=[...new Set([...st.kept.map(x=>x.id),st.N?.id,st.S?.id])].filter(Boolean).slice(0,4),j=st.moments.find(x=>x.ok),out=[];
+ out.push(['linear-gradient(170deg,#7c2f4c,#c4475a 60%,#e88a5e)',()=>{const b=mk('div','bits');b.innerHTML=Array.from({length:12},(_,i)=>HB.replace('<svg',`<svg style="width:${18+i*7%26}px;left:${i*37%92}%;top:${i*53%94}%"`)).join('');return[b,mk('p','','הסיפור של'),mk('h2','',q.name+' שלנו'),mk('p','','חודש אחד, שני קצוות של הארץ.')]}]);
+ out.push(['linear-gradient(170deg,#8e2a26,#e2565c)',()=>[mk('p','','שלחתם אחד לשנייה'),mk('div','n',String(q.hN+q.hS)),mk('h2','',q.hN+q.hS==1?'לב':'לבבות'),bars(q.hN,q.hS)]]);
+ out.push(['linear-gradient(170deg,#12383f,#2f7a6e)',()=>{const p=mk('div','pile');pics.forEach((x,i)=>{const e=mk('span'),t=mk('div');t.style.height='100%';e.style.cssText=`left:${[0,130,30,118][i]}px;top:${[0,14,96,88][i]}px;transform:rotate(${[-8,7,5,-6][i]}deg)`;img(t,x);e.append(t);p.append(e)});return[...(pics.length>1?[p]:[]),mk('div','n',String(q.pN+q.pS)),mk('h2','',q.pN+q.pS==1?'תמונה':'תמונות'),mk('p','',more1(q))]}]);
+ if(q.tN||q.tS||q.g)out.push(['linear-gradient(170deg,#3b3a78,#7a5a9c)',()=>{const t=mk('div','two');for(const[k,m]of[['N',q.tN],['S',q.tS]]){const w=MOODS.find(x=>x[0]==m);if(!w)continue;const d=mk('div'),i=mk('i');i.style.background=w[3];i.innerHTML=ic(w[4]);d.append(i,w[k=='N'?1:2]);t.append(d)}if(t.children.length==1)t.style.gridTemplateColumns='1fr';
+  return[...(t.children.length?[mk('h2','','הכי הרבה הייתם'),t]:[mk('h2','','מתחילים ומסיימים ביחד')]),...(q.g?[mk('p','',q.g==1?'ופעם אחת אמרתם בוקר טוב או לילה טוב':`ו־${q.g} פעמים אמרתם בוקר טוב או לילה טוב`)]:[])]}]);
+ out.push(['linear-gradient(170deg,#0d2e38,#8d5650 60%,#b2553c)',()=>{const o=[];if(j){const w=mk('div','duo'),a=mk('div'),b=mk('div');w.style.cssText='width:250px;aspect-ratio:1;border:8px solid #fffaf1;box-shadow:0 14px 28px #0006;transform:rotate(-2deg)';img(a,j.n);img(b,j.s);w.append(a,b);o.push(mk('p','','והרגע שנשאר'),w)}return[...o,mk('h2','',$('daysA').textContent+'\n'+$('daysB').textContent),mk('p','',q.l?(q.l==1?'מכתב אחד, אינסוף געגועים.':`${q.l} מכתבים, אינסוף געגועים.`):'אינסוף געגועים.')]}]);return out};
+let si=0;const slide=n=>{const a=slides();if(n>=a.length)return $('story').hidden=true;si=Math.max(0,n);$('story').style.background=a[si][0];$('dots').replaceChildren(...a.map((_,i)=>mk('i',i<=si?'on':'')));$('slide').replaceChildren(...a[si][1]());$('pv').style.visibility=si?'':'hidden';$('nx').textContent=si==a.length-1?'לסיום':'הלאה'};
+function extras(){voices();$('rt').textContent=recap().name+' שלנו';const o=O(),g=st.greet[o],on=live(g,g?.k=='dark'?8:4),app=document.querySelector('.app'),from=o=='N'?'מהצפון':'מהדרום';
+ app.classList.toggle('dawn',!!on&&g.k=='dawn');app.classList.toggle('dark',!!on&&g.k=='dark');
+ if(on&&ls.get('zd-greet')!=g.at){ls.set('zd-greet',g.at);hello(g.k,o)}
+ $('ttl').textContent=on?(g.k=='dawn'?'בוקר טוב ':'לילה טוב ')+from:'מצפון לדרום';
+ const w=which();$('greet').innerHTML=(w=='dawn'?SUN:MOON)+(w=='dawn'?'בוקר טוב':'לילה טוב');$('greet').className=w=='dawn'?'':'n';
+ for(const k of'NS'){const m=st.mood[k],b=$('mood'+k),mine=k==st.me,ok=live(m,6);b.hidden=!ok&&!mine;b.classList.toggle('empty',!ok);b.disabled=!mine;
+  const s=mk('span');if(ok){const q=MOODS.find(x=>x[0]==m.k);if(q)s.innerHTML=ic(q[4]);s.append(word(m,k));b.style.setProperty('--c',q?q[3]:'#fff')}else{s.textContent='איך אני עכשיו?';b.style.removeProperty('--c')}b.replaceChildren(s)}}
+function setMood(m){$('md').close();act(()=>rpc('mood',{p_k:m?.k||null,p_x:m?.x||null}),m?'המצב שלך עודכן':'המצב הוסר')}
+$('more').innerHTML=Array.from({length:70},(_,i)=>`<circle cx="${i*89%390}" cy="${i*53%330}" r="${i%5?.8:1.6}"/>`).join('');
+for(const k of'NS')$('mood'+k).onclick=()=>{const c=st.mood[st.me],ok=live(c,6);$('moods').replaceChildren(...MOODS.map(q=>{const b=mk('button');b.type='button';b.style.setProperty('--c',q[3]);const i=mk('i');i.innerHTML=ic(q[4]);b.append(i,q[st.me=='N'?1:2]);b.setAttribute('aria-pressed',!!ok&&c.k==q[0]);b.onclick=()=>setMood({k:q[0]});return b}));$('mt').value=ok&&c.x||'';$('mclr').hidden=!ok;$('md').showModal()};
+$('mf').onsubmit=e=>{e.preventDefault();const x=$('mt').value.trim();if(x)setMood({x});else $('mt').focus()};$('mclr').onclick=()=>setMood(null);$('mno').onclick=()=>$('md').close();
+$('greet').onclick=()=>{const w=which();act(()=>rpc('greet',{p_k:w}),(w=='dawn'?'שלחת בוקר טוב. השמיים ':'שלחת לילה טוב. השמיים ')+(st.me=='N'?'אצלה':'אצלו')+(w=='dawn'?' הפכו לזריחה':' התמלאו בכוכבים'))};
+$('recap').onclick=()=>{$('story').hidden=false;slide(0);$('nx').focus({preventScroll:true})};$('nx').onclick=()=>slide(si+1);$('pv').onclick=()=>slide(si-1);$('sx').onclick=()=>$('story').hidden=true;
+addEventListener('keydown',e=>{if($('story').hidden)return;if(e.key=='ArrowLeft')slide(si+1);if(e.key=='ArrowRight')slide(si-1);if(e.key=='Escape')$('story').hidden=true});
+
 // ---- drawing ----
 const O=()=>st.me=='N'?'S':'N',who=k=>k==st.me?'אצלי':k=='N'?'אצלו':'אצלה';
 let sig='',open={};
-function draw(){
+function draw(){extras();
  for(const k of'NS'){const x=st[k],mine=k==st.me,b=$('act'+k),p=$('pic'+k),q=$('keep'+k);
   if(x)img(p,x.id);else{delete p.dataset.i;p.replaceChildren(mk('div','gone hand',mine?'מה איתך עכשיו?':'מחכים לתמונה חדשה'))}
   $('who'+k).textContent=(k=='N'?'צפון, ':'דרום, ')+who(k);b.innerHTML=(mine?CAM:ASK)+(mine?'לצלם':'מה איתך?');b.classList.toggle('mine',mine);
@@ -176,7 +311,7 @@ function draw(){
  $('pairs').replaceChildren(...(st.moments.length?st.moments.map(j=>{const f=mk('article','pair'),w=mk('div','duo'),a=mk('div'),b=mk('div');img(a,j.n);img(b,j.s);w.append(a,b);f.append(w,mk('p','hand',stamp(j.at)));
   if(!j.ok&&!j.mine){const q=mk('div','wait'),y=mk('button','big','לאשר ולשמור'),x=mk('button','','לא הפעם');y.onclick=()=>act(()=>rpc('answer',{p_id:j.id,p_yes:true}),'הרגע נשמר');x.onclick=()=>act(()=>rpc('answer',{p_id:j.id,p_yes:false}));q.append(y,x);f.append(q)}
   else{const x=mk('button','',j.ok?'להסיר':'מחכה לאישור, לבטל?');sure(x,()=>act(()=>rpc('answer',{p_id:j.id,p_yes:false}),'הרגע הוסר'));f.append(x)}return f}):[mk('p','none hand','עוד אין רגעים משותפים')]));
- $('saved').replaceChildren(...(st.kept.length?st.kept.map(q=>{const f=mk('article','pair'),w=mk('div','solo');img(w,q.id);f.append(w,mk('p','hand',(q.side=='N'?'צפון, ':'דרום, ')+stamp(q.at)));if(q.side==st.me){const b=mk('button','','להסיר');sure(b,()=>act(()=>rpc('keep',{p_id:q.id,p_keep:false}),'התמונה הוסרה'));f.append(b)}return f}):[mk('p','none hand','עוד לא שמרתם תמונות')]));
+ $('saved').replaceChildren(...(st.kept.length?st.kept.map(q=>{const f=mk('article','pair'),w=mk('div','solo');img(w,q.id);f.append(w,mk('p','hand',(q.side=='N'?'צפון, ':'דרום, ')+stamp(q.at)));if(q.v){const y=mk('button');voPill(y,{...q.v,id:q.id});f.append(y)}if(q.side==st.me){const b=mk('button','','להסיר');sure(b,()=>act(()=>rpc('keep',{p_id:q.id,p_keep:false}),'התמונה הוסרה'));f.append(b)}return f}):[mk('p','none hand','עוד לא שמרתם תמונות')]));
  const env=e=>{const o=open[e.id],lk=!e.mine&&e.lock&&e.lock>iso(new Date),wrap=mk('div'),b=mk('button','env'),s=mk('span',o?'sheet':'shut t'+e.cat);if(!o)s.innerHTML=SEAL+STAMP[e.cat];s.append(mk('b','hand',e.w));
   const note=e.mine&&e.opened?'נפתח':e.lock&&e.lock>iso(new Date)?'נעול עד '+he(e.lock):!e.mine&&!e.opened?'חדש':e.pic?'יש תמונה בפנים':'';if(!o&&note)s.append(mk('small','',note));
   if(o){s.append(mk('span','hand',o.body));if(o.img){const p=mk('i','snap'),i=new Image;i.alt='התמונה מהמכתב';i.src=o.img;p.append(i);s.append(p)}}
@@ -202,8 +337,8 @@ const load=async(e,max,ok)=>{const f=e.target.files[0];e.target.value='';if(!f)r
  try{const i=new Image;i.src=u;await i.decode();const r=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*r;c.height=i.height*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))}
  catch{const m='לא הצלחתי לפתוח את התמונה, נסה אחרת';if($('ld').open)$('addp').textContent=m;else toast(m)}finally{URL.revokeObjectURL(u)}};
 const busy=async(f,fn)=>{const b=f.querySelector('.big');if(b.disabled)return;b.disabled=true;try{return await fn()}finally{b.disabled=false}};
-let sp=null;$('file').onchange=e=>load(e,1000,p=>{sp=p;$('sp').src=p;$('kp0').checked=true;$('sd').showModal()});$('sno').onclick=()=>$('sd').close();
-$('sf').onsubmit=e=>{e.preventDefault();const on=$('kp1').checked;busy(e.target,async()=>{if(await act(()=>rpc('photo',{p_data:sp,p_keep:on}),on?'נשלחה ונשמרה לתמיד':'נשלחה, תיעלם אחרי 24 שעות'))$('sd').close();else $('sd').querySelector('h2').textContent='לא נשלח, לנסות שוב?'}).then(()=>{if(!$('sd').open)$('sd').querySelector('h2').textContent='לשלוח את זה?'})};
+let sp=null;$('file').onchange=e=>load(e,1000,p=>{sp=p;$('sp').src=p;$('kp0').checked=true;sendVoice(null);$('sd').showModal()});$('sno').onclick=()=>$('sd').close();
+$('sf').onsubmit=e=>{e.preventDefault();const on=$('kp1').checked;busy(e.target,async()=>{if(await act(()=>rpc('photo2',{p_data:sp,p_keep:on,p_voice:sv}),on?'נשלחה ונשמרה לתמיד':'נשלחה, תיעלם אחרי 24 שעות'))$('sd').close();else $('sd').querySelector('h2').textContent='לא נשלח, לנסות שוב?'}).then(()=>{if(!$('sd').open)$('sd').querySelector('h2').textContent='לשלוח את זה?'})};
 for(const[a,b]of[['A',true],['B',false]])$('seg'+a).onclick=()=>{$('segA').setAttribute('aria-pressed',b);$('segB').setAttribute('aria-pressed',!b);$('together').hidden=!b;$('saved').hidden=b};
 $('keep').onclick=async()=>{const v=await act(()=>rpc('moment').then(ok=>({ok})));if(v)toast(v.ok?'הרגע נשמר':'נשלח לאישור של הצד השני')};
 $('love').onclick=()=>{hearts(st.me=='N'?1:-1);act(()=>rpc('ping',{p_kind:'heart'}),st.me=='N'?'שלחת לה לב':'שלחת לו לב')};
@@ -234,8 +369,8 @@ $('bell').onclick=async()=>{if(!canPush||Notification.permission=='denied')retur
 // ---- screens ----
 const tabs=[...document.querySelectorAll('nav [data-v]')];let view='now';
 const show=on=>{$('login').hidden=on;$('bar').hidden=!on;for(const t of tabs){const v=t.dataset.v,c=on&&v==view;$(v).hidden=!c;c?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')}};
-tabs.forEach(t=>t.onclick=()=>{view=t.dataset.v;show(true);if(st)draw()});
-function out(){belled=false;if(canPush)navigator.serviceWorker.getRegistration().then(g=>g?.pushManager.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{});ses=st=null;sig='';open={};mem.clear();ls.set('zd-ses',null);ls.set('zd-seen',null);show(false)}
+tabs.forEach(t=>t.onclick=()=>{auEnd?.();view=t.dataset.v;show(true);if(st)draw()});
+function out(){belled=false;if(canPush)navigator.serviceWorker.getRegistration().then(g=>g?.pushManager.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{});ses=st=null;sig='';open={};mem.clear();tunes.clear();auEnd?.();for(const k in vsig)delete vsig[k];document.querySelector('.app').classList.remove('dawn','dark');$('hello').hidden=$('story').hidden=true;ls.set('zd-greet',null);ls.set('zd-ses',null);ls.set('zd-seen',null);show(false)}
 $('swap').onclick=()=>{const b=$('swap');if(b.dataset.s)return out();b.dataset.s=1;b.textContent='לצאת באמת?';setTimeout(()=>{delete b.dataset.s;b.textContent='יציאה'},3000)};
 $('lgf').onsubmit=e=>{e.preventDefault();$('err').textContent='';busy(e.target,async()=>{try{await auth('password',{email:$('em').value.trim(),password:$('pw').value});$('pw').value='';await sync()}catch(x){$('err').textContent=x.status==400?'המייל או הסיסמה לא נכונים':'אין חיבור לשרת, כדאי לבדוק את config.js'}})};
 if(!/^https?:/.test(C.url||'')||!C.key||/PASTE/.test(C.url+C.key)){show(false);$('err').textContent='צריך למלא את הכתובת והמפתח בקובץ config.js'}

@@ -4,6 +4,8 @@ import * as BackgroundTask from 'expo-background-task';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { createAudioPlayer, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
+import * as FS from 'expo-file-system/legacy';
 import { FlexWidget, ImageWidget, TextWidget, registerWidgetTaskHandler, requestWidgetUpdate } from 'react-native-android-widget';
 import { ls, news, rpc, session } from './api';
 
@@ -69,3 +71,25 @@ export async function pick(source, max) {
 }
 
 export const pickDate = (value, min, ok) => DateTimePickerAndroid.open({ value, minimumDate: min, mode: 'date', onChange: (e, d) => { if (e.type === 'set' && d) ok(d); } });
+
+// Small AAC files: they play on the iPhone link version as well
+const VOICE = { isMeteringEnabled: true, extension: '.m4a', sampleRate: 44100, numberOfChannels: 1, bitRate: 48000, android: { outputFormat: 'mpeg4', audioEncoder: 'aac' }, ios: { outputFormat: 'aac ', audioQuality: 96 }, web: {} };
+export function useRecorder() {
+  const r = useAudioRecorder(VOICE), s = useAudioRecorderState(r, 100);
+  return {
+    on: s.isRecording, dur: (s.durationMillis || 0) / 1000, level: Math.max(0, Math.min(1, 1 + (s.metering ?? -60) / 45)),
+    async start() { if (!(await requestRecordingPermissionsAsync()).granted) throw Error('denied'); await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true }); await r.prepareToRecordAsync(); r.record(); },
+    async stop() { await r.stop(); await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }); const a = await FS.readAsStringAsync(r.uri, { encoding: 'base64' }); FS.deleteAsync(r.uri, { idempotent: true }).catch(() => {}); return 'data:audio/mp4;base64,' + a.replace(/\s/g, ''); },
+  };
+}
+export async function playVoice(data, id, tick, end) {
+  const i = data.indexOf(','), file = `${FS.cacheDirectory}voice-${id}.${/webm/.test(data.slice(0, i)) ? 'webm' : 'm4a'}`;
+  await FS.writeAsStringAsync(file, data.slice(i + 1), { encoding: 'base64' });
+  await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+  const p = createAudioPlayer({ uri: file }, { updateInterval: 100 });
+  let done = false;
+  const kill = () => { if (done) return; done = true; sub.remove(); p.remove(); FS.deleteAsync(file, { idempotent: true }).catch(() => {}); };
+  const sub = p.addListener('playbackStatusUpdate', s => { if (done) return; tick(s.currentTime || 0); if (s.didJustFinish) end(); });
+  p.play();
+  return kill;
+}

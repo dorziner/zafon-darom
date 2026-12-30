@@ -1,16 +1,7 @@
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-export const Background = ({ w, h }) => (
-  <Svg width={w} height={h} viewBox="0 0 390 760" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, top: 0 }}>
-    <Defs><LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#0d2e38" /><Stop offset="0.3" stopColor="#2b5a63" /><Stop offset="0.5" stopColor="#8d5650" /><Stop offset="1" stopColor="#b2553c" /></LinearGradient></Defs>
-    <Rect width="390" height="760" fill="url(#sky)" />
-    <G>{Array.from({ length: 46 }, (_, i) => <Circle key={i} cx={i * 137 % 390} cy={i * 71 % 190} r={i % 4 ? 0.9 : 1.7} fill="#fff" opacity={i % 3 ? 0.6 : 1} />)}</G>
-    <Path d="M0 250Q70 185 160 240T390 190V400H0z" fill="#2a5a5b" /><Path d="M0 310Q110 235 220 300T390 270V400H0z" fill="#1c4749" /><Path d="M0 352Q90 318 200 345T390 330V440H0z" fill="#5d423f" />
-    <Path d="M0 440L70 412L150 440L235 405L310 432L390 410V760H0z" fill="#8f4334" /><Path d="M0 545Q120 470 240 535T390 505V760H0z" fill="#7c3528" /><Path d="M0 650Q150 575 270 640T390 620V760H0z" fill="#64271f" />
-  </Svg>
-);
 export const Heart = ({ s = 70 }) => <Svg width={s} height={s} viewBox="0 0 24 24"><Path d="M12 21.5C5 16 1.5 12.300 1.5 8a5.300 5.300 0 0 1 10.500-1.500A5.300 5.300 0 0 1 22.500 8c0 4.300-3.500 8-10.500 13.500z" fill="#f2545b" /><Path d="M5 8.200a2.600 2.600 0 0 1 2.700-2.500" fill="none" stroke="#fff" strokeWidth="1.300" strokeLinecap="round" opacity="0.8" /></Svg>;
-const I = { cam: ['M3 8h4l2-3h6l2 3h4v11H3z', 'M15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 1 1 7 0z'], eye: ['M2.500 12Q12 1.500 21.500 12Q12 22.500 2.500 12z', 'M15.200 12a3.200 3.200 0 1 1-6.400 0a3.200 3.200 0 1 1 6.400 0z'], jar: ['M4 4h12v14H4zM4 14h12', 'M16 7l4.500 1-2.500 13-9-1.800'], mail: ['M3 6h18v13H3z', 'M3 6l9 7 9-7'] };
-export const Icon = ({ n, c, s = 26 }) => <Svg width={s} height={s} viewBox="0 0 24 24">{I[n].map(d => <Path key={d} d={d} fill="none" stroke={c} strokeWidth="2" strokeLinejoin="round" />)}</Svg>;
+const I = { cam: ['M3 8h4l2-3h6l2 3h4v11H3z', 'M15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 1 1 7 0z'], eye: ['M2.500 12Q12 1.500 21.500 12Q12 22.500 2.500 12z', 'M15.200 12a3.200 3.200 0 1 1-6.400 0a3.200 3.200 0 1 1 6.400 0z'], jar: ['M4 4h12v14H4zM4 14h12', 'M16 7l4.500 1-2.500 13-9-1.800'], mail: ['M3 6h18v13H3z', 'M3 6l9 7 9-7'], mic: ['M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z', 'M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3'], play: ['M8 5l12 7-12 7z'], stop: ['M7 7h10v10H7z'], x: ['M6 6l12 12M18 6L6 18'] };
+export const Icon = ({ n, c, s = 26 }) => <Svg width={s} height={s} viewBox="0 0 24 24">{I[n].map(d => <Path key={d} d={d} fill={n === 'play' || n === 'stop' || (n === 'mic' && d === I.mic[0]) ? c : 'none'} stroke={c} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />)}</Svg>;
 const St = [
   <Path d="M20 38C8 28 4 22 4 15a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 7-4 13-16 23z" fill="#f2545b" />,
   <G><Path d="M4 22a16 16 0 0 1 32 0q-4-4-8 0-4-4-8 0-4-4-8 0-4-4-8 0z" fill="#3f7f96" /><Path d="M20 6V3M20 20v15a4 4 0 0 0 7 1" fill="none" stroke="#33201b" strokeWidth="2.500" /></G>,

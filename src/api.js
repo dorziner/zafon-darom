@@ -7,7 +7,7 @@ export const ls = {
 };
 let ses = null, ref = null;
 export const session = async () => ses ??= await ls.get('zd-ses');
-export const logout = async () => { ses = null; await Promise.all(['zd-ses', 'zd-seen', 'zd-widget'].map(k => ls.set(k, null))); };
+export const logout = async () => { ses = null; await Promise.all(['zd-ses', 'zd-seen', 'zd-widget', 'zd-greet'].map(k => ls.set(k, null))); };
 const post = (p, b, t) => fetch(C.url.replace(/\/+$/, '') + p, { method: 'POST', headers: { apikey: C.key, 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: JSON.stringify(b) });
 const auth = async (grant, b) => {
   const q = await post('/auth/v1/token?grant_type=' + grant, b);
@@ -35,8 +35,10 @@ export async function news(st) {
   if (st.heart && st.heart !== seen.h) out.push({ heart: true, t: her ? 'היא שלחה לך לב' : 'הוא שלח לך לב' });
   if (st[o] && seen.p && st[o].id !== seen.p) out.push({ t: 'הגיעה תמונה חדשה' });
   if (st.ask && st.ask !== seen.a) out.push({ t: her ? 'היא רוצה לראות מה איתך' : 'הוא רוצה לראות מה איתך' });
+  const g = st.greet?.[o]?.at || '-';
+  if (seen.g && g !== seen.g) out.push({ greet: true, t: (st.greet[o].k === 'dawn' ? 'בוקר טוב ' : 'לילה טוב ') + (o === 'N' ? 'מהצפון' : 'מהדרום') });
   const L = st.letters.filter(e => !e.mine).length;
   if (seen.l != null && L > seen.l) out.push({ t: 'מחכה לך מכתב חדש' });
-  await ls.set('zd-seen', { h: st.heart, a: st.ask, p: st[o]?.id || seen.p || '-', l: L });
+  await ls.set('zd-seen', { h: st.heart, a: st.ask, p: st[o]?.id || seen.p || '-', l: L, g });
   return out;
 }
