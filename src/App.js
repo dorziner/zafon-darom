@@ -105,33 +105,40 @@ function Jar({ st, act, W, exit, toast, setStory }) {
 }
 
 function Letters({ st, act, toast, W }) {
-  const [open, setOpen] = useState({}), [form, setForm] = useState(false), today = iso(new Date());
-  const env = e => { const o = open[e.id], locked = e.lock && e.lock > today, note = e.mine && e.opened ? 'נפתח' : locked ? 'נעול עד ' + he(e.lock) : !e.mine && !e.opened ? 'חדש' : e.pic ? 'יש תמונה בפנים' : '';
+  const [open, setOpen] = useState({}), [form, setForm] = useState(false), [edit, setEdit] = useState(null), today = iso(new Date());
+  // A letter that its writer changed goes back into the envelope, so the new words are the ones that get read
+  const changed = st.letters.filter(e => !e.mine && e.edited && open[e.id]).map(e => e.id).join();
+  useEffect(() => { if (changed) setOpen(o => Object.fromEntries(Object.entries(o).filter(([k]) => !changed.split(',').includes(k)))); }, [changed]);
+  const change = async e => { try { const v = open[e.id] || await rpc('open', { p_id: e.id }); setEdit({ ...e, ...v }); } catch { toast('לא הצליח להיפתח, נסה שוב'); } };
+  const env = e => { const o = open[e.id], locked = e.lock && e.lock > today, note = e.mine && e.opened ? 'נפתח' : locked ? 'נעול עד ' + he(e.lock) : !e.mine && !e.opened ? 'חדש' : !e.mine && e.edited ? 'עודכן' : e.pic ? 'יש תמונה בפנים' : '';
     const tap = async () => { if (o) return setOpen(({ [e.id]: _, ...r }) => r); if (locked && !e.mine) return toast('עוד לא. נפתח ב־' + he(e.lock)); try { const v = await rpc('open', { p_id: e.id }); setOpen(p => ({ ...p, [e.id]: v })); } catch { toast('לא הצליח להיפתח, נסה שוב'); } };
     return <View key={e.id} style={{ marginTop: 20 }}><Pressable accessibilityRole="button" onPress={tap}>{o
       ? <View style={[{ backgroundColor: P, borderRadius: 4, padding: 20, minHeight: 168 }, shadow]}><T hand long s={28} c="#a5362f">{e.w}</T>{!!o.body && <T hand long s={24} c={INK}>{o.body}</T>}{o.img && <View style={[{ width: '78%', alignSelf: 'center', backgroundColor: '#fff', padding: 8, paddingBottom: 26, marginTop: 22, transform: [{ rotate: '-2deg' }] }, shadow]}><Image source={{ uri: o.img }} accessibilityLabel="התמונה מהמכתב" style={{ width: '100%', height: 260 }} resizeMode="cover" /><View style={{ position: 'absolute', top: -12, alignSelf: 'center', width: 76, height: 24, backgroundColor: '#f7c58fcc', transform: [{ rotate: '3deg' }] }} /></View>}</View>
       : <View style={[{ height: 168, borderRadius: 6, overflow: 'hidden', backgroundColor: P }, shadow]}><Envelope w={W - 36} c={e.cat} /><View style={{ position: 'absolute', top: 10, left: 12, width: 44, height: 52, backgroundColor: '#fff', borderWidth: 2, borderStyle: 'dashed', borderColor: '#cdb39f', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}><Stamp c={e.cat} /></View>{!!note && <View style={{ position: 'absolute', top: 12, right: 14, backgroundColor: '#fffc', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3 }}><T bold s={13} c={INK}>{note}</T></View>}<T hand s={27} c={INK} style={{ position: 'absolute', bottom: 7, left: 0, right: 0, textAlign: 'center' }}>{e.w}</T></View>}</Pressable>
-      {o && e.mine && !e.opened && <Sure c={P} label="למחוק את המכתב" onPress={() => act(() => rpc('unsend', { p_id: e.id }), 'המכתב נמחק')} />}</View>; };
+      {e.mine && <View style={{ flexDirection: 'row-reverse', justifyContent: 'center', gap: 18 }}><Link c={P} label="לערוך" onPress={() => change(e)} />{o && !e.opened && <Sure c={P} label="למחוק את המכתב" onPress={() => act(() => rpc('unsend', { p_id: e.id }), 'המכתב נמחק')} />}</View>}</View>; };
   const sec = (t, a) => a.length > 0 && <><T hand s={28} style={{ marginTop: 13 }}>{t}</T>{a.map(env)}</>;
   return <><Page title="לפתוח כש..." sub="מכתבים שמחכים לרגע הנכון."><Btn label="לכתוב מכתב חדש" onPress={() => setForm(true)} />{sec('בשבילי', st.letters.filter(e => !e.mine))}{sec('שכתבתי', st.letters.filter(e => e.mine))}{!st.letters.length && <None t="עוד אין מכתבים. מי כותב ראשון?" />}</Page>
-    <Compose open={form} close={() => setForm(false)} act={act} /></>;
+    <Compose open={form} close={() => setForm(false)} act={act} />
+    {edit && <Compose key={edit.id} edit={edit} open close={() => setEdit(null)} act={act} saved={v => setOpen(o => o[edit.id] ? { ...o, [edit.id]: v } : o)} />}</>;
 }
 
-function Compose({ open, close, act }) {
-  const [w, setW] = useState(EV[0][1][0]), [own, setOwn] = useState(''), [body, setBody] = useState(''), [img, setImg] = useState(null), [lock, setLock] = useState(null), [busy, setBusy] = useState(false), [err, setErr] = useState('');
-  useEffect(() => { ls.get('zd-draft').then(d => d && setBody(d)); }, []);
+function Compose({ open, close, act, edit, saved }) {
+  const known = !edit || EV.some(e => e[1].includes(edit.w)), [w, setW] = useState(edit ? known ? edit.w : '*' : EV[0][1][0]), [own, setOwn] = useState(known ? '' : edit.w), [body, setBody] = useState(edit?.body || ''), [img, setImg] = useState(edit?.img || null), [lock, setLock] = useState(edit?.lock > iso(new Date()) ? edit.lock : null), [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  useEffect(() => { if (!edit) ls.get('zd-draft').then(d => d && setBody(d)); }, []);
   const add = async () => { try { const p = await pick('library', 900); if (p) setImg(p); } catch { setErr('לא הצלחתי לפתוח את התמונה'); } };
   const send = async () => { const name = w === '*' ? own.trim() : w; if (!name) return setErr('איך קוראים לאירוע?'); if (!body.trim() && !img) return setErr('קודם כותבים משהו או מוסיפים תמונה'); setBusy(true); setErr('');
-    const ok = await act(() => rpc('letter', { p_w: name, p_cat: w === '*' ? 2 : EV.findIndex(e => e[1].includes(w)), p_body: body.trim(), p_img: img, p_lock: lock }), 'המכתב נשלח במעטפה'); setBusy(false);
+    const cat = w === '*' ? 2 : EV.findIndex(e => e[1].includes(w));
+    if (edit) { const done = await act(() => rpc('letter_edit', { p_id: edit.id, p_w: name, p_cat: cat, p_body: body.trim(), p_img: img, p_lock: lock }), 'המכתב עודכן'); setBusy(false); if (!done) return setErr('לא נשמר, נסה שוב כשיש קליטה'); saved({ body: body.trim(), img }); return close(); }
+    const ok = await act(() => rpc('letter', { p_w: name, p_cat: cat, p_body: body.trim(), p_img: img, p_lock: lock }), 'המכתב נשלח במעטפה'); setBusy(false);
     if (!ok) return setErr('לא נשלח, נסה שוב כשיש קליטה'); setBody(''); ls.set('zd-draft', null); setImg(null); setLock(null); setOwn(''); setW(EV[0][1][0]); close(); };
   const chip = t => <Pressable key={t} accessibilityRole="radio" accessibilityState={{ checked: w === t }} onPress={() => setW(t)} style={{ borderRadius: 20, borderWidth: 1.5, borderColor: w === t ? RED : '#e3c6ae', backgroundColor: w === t ? '#ffd9d3' : '#fff', paddingHorizontal: 13, minHeight: 40, justifyContent: 'center' }}><T s={15} bold={w === t} c={INK}>{t === '*' ? 'אירוע אחר' : t}</T></Pressable>;
-  return <Sheet open={open} close={close} title="מכתב חדש">
+  return <Sheet open={open} close={close} title={edit ? 'עריכת מכתב' : 'מכתב חדש'}>
     {EV.map(([g, a], i) => <View key={g} style={{ gap: 7 }}><T bold s={14} c="#6d5248">{g}</T><View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 7 }}>{a.map(chip)}{i === 3 && chip('*')}</View></View>)}
     {w === '*' && <TextInput style={[input, { textAlign: 'right' }]} value={own} onChangeText={setOwn} maxLength={40} placeholder="שם האירוע" placeholderTextColor="#8a7468" />}
-    <T bold c={INK}>מה כתוב בפנים</T><TextInput multiline accessibilityLabel="תוכן המכתב" value={body} onChangeText={t => { setBody(t); ls.set('zd-draft', t); }} maxLength={600} style={[input, { fontSize: 18, minHeight: 120, textAlign: 'right', textAlignVertical: 'top' }]} />
+    <T bold c={INK}>מה כתוב בפנים</T><TextInput multiline accessibilityLabel="תוכן המכתב" value={body} onChangeText={t => { setBody(t); if (!edit) ls.set('zd-draft', t); }} maxLength={600} style={[input, { fontSize: 18, minHeight: 120, textAlign: 'right', textAlignVertical: 'top' }]} />
     {img ? <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 14 }}><Image source={{ uri: img }} style={{ width: 84, height: 84, borderWidth: 4, borderColor: '#fff' }} /><Link label="להחליף" onPress={add} /><Link label="להסיר" onPress={() => setImg(null)} /></View> : <Pressable accessibilityRole="button" onPress={add} style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: '#c98f6c', borderRadius: 12, minHeight: 48, justifyContent: 'center' }}><T bold c={WINE} style={{ textAlign: 'center' }}>להוסיף תמונה</T></Pressable>}
-    <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' }}><T c={INK}>{lock ? 'נעול עד ' + he(lock) : 'אפשר לפתוח בכל זמן'}</T><Link label={lock ? 'לבטל נעילה' : 'לנעול עד תאריך'} onPress={() => { const t = new Date(Date.now() + DAY); lock ? setLock(null) : pickDate(t, t, d => setLock(iso(d))); }} /></View>
-    {!!err && <T bold c="#a5262b">{err}</T>}<Btn label="לסגור במעטפה" busy={busy} onPress={send} /><Link label="אחר כך" onPress={close} /></Sheet>;
+    {edit?.opened ? <T s={15} c="#6d5248">המכתב כבר נקרא. אחרי השמירה יופיע עליו "עודכן".</T> : <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' }}><T c={INK}>{lock ? 'נעול עד ' + he(lock) : 'אפשר לפתוח בכל זמן'}</T><Link label={lock ? 'לבטל נעילה' : 'לנעול עד תאריך'} onPress={() => { const t = new Date(Date.now() + DAY); lock ? setLock(null) : pickDate(t, t, d => setLock(iso(d))); }} /></View>}
+    {!!err && <T bold c="#a5262b">{err}</T>}<Btn label={edit ? 'לשמור שינויים' : 'לסגור במעטפה'} busy={busy} onPress={send} /><Link label={edit ? 'ביטול' : 'אחר כך'} onPress={close} /></Sheet>;
 }
 
 function Login({ done, first }) {

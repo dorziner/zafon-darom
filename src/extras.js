@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, PanResponder, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, BackHandler, Easing, PanResponder, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 import { rpc } from './api';
 import { BIG, CARD, HB, MOODS, MOON, SKY, SUN } from './pictures';
@@ -103,13 +103,20 @@ export function Story({ st, meet, close, Pic, Duo, top, bottom }) {
   useEffect(() => { up.setValue(0); Animated.timing(up, { toValue: 1, duration: 600, useNativeDriver: true }).start(); }, [i]);
   // Like a story: left side forward, right side back, a slide up or down leaves
   const { height: tall } = useWindowDimensions(), drag = useRef(new Animated.Value(0)).current, last = useRef(1), leave = useRef(), leaving = useRef(false);
-  leave.current = dir => { if (leaving.current) return; leaving.current = true; Animated.timing(drag, { toValue: dir * tall, duration: 220, useNativeDriver: true }).start(close); };
+  // Moves on by itself every few seconds, waits while a finger is on it, and rests on the last one
+  const fill = useRef(new Animated.Value(0)).current, done = useRef(0), step = useRef(), dragging = useRef(false);
+  const run = () => { if (!leaving.current && !dragging.current) Animated.timing(fill, { toValue: 1, duration: 6500 * (1 - done.current), easing: Easing.linear, useNativeDriver: false }).start(({ finished }) => { if (finished) step.current(); }); };
+  const hold = () => fill.stopAnimation(v => { done.current = v; });
+  step.current = () => { if (i < last.current) setI(i + 1); };
+  useEffect(() => { done.current = 0; fill.setValue(0); run(); return () => fill.stopAnimation(); }, [i]);
+  leave.current = dir => { if (leaving.current) return; leaving.current = true; fill.stopAnimation(); Animated.timing(drag, { toValue: dir * tall, duration: 220, useNativeDriver: true }).start(close); };
   const go = d => { if (i + d > last.current) leave.current(1); else setI(Math.max(0, i + d)); };
   const pan = useRef(PanResponder.create({
     onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dy) > 12 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2,
+    onPanResponderGrant: () => { dragging.current = true; hold(); },
     onPanResponderMove: (_, g) => { if (!leaving.current) drag.setValue(g.dy); },
-    onPanResponderRelease: (_, g) => { if (Math.abs(g.dy) > 110 || (Math.abs(g.vy) > 0.6 && Math.abs(g.dy) > 30)) leave.current(Math.sign(g.dy)); else Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start(); },
-    onPanResponderTerminate: () => Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start(),
+    onPanResponderRelease: (_, g) => { dragging.current = false; if (Math.abs(g.dy) > 110 || (Math.abs(g.vy) > 0.6 && Math.abs(g.dy) > 30)) leave.current(Math.sign(g.dy)); else { Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start(); run(); } },
+    onPanResponderTerminate: () => { dragging.current = false; Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start(); run(); },
   })).current;
   useEffect(() => { const b = BackHandler.addEventListener('hardwareBackPress', () => { leave.current(1); return true; }); return () => b.remove(); }, []);
   const mid = { textAlign: 'center' }, big = n => <T hand s={112} style={mid}>{String(n)}</T>, H = t => <T hand s={43} style={mid}>{t}</T>, S = t => <T bold s={18} style={mid}>{t}</T>;
@@ -126,9 +133,9 @@ export function Story({ st, meet, close, Pic, Duo, top, bottom }) {
   const [c, body, hearts] = all[Math.min(i, last.current)];
   return <Animated.View {...pan.panHandlers} style={[StyleSheet.absoluteFill, { overflow: 'hidden', borderRadius: drag.interpolate({ inputRange: [-120, 0, 120], outputRange: [28, 0, 28], extrapolate: 'clamp' }), transform: [{ translateY: drag }], zIndex: 14, elevation: 17, paddingTop: top + 14, paddingBottom: bottom + 14, paddingHorizontal: 18, backgroundColor: c[0][1] }]}><Grad key={i} id={'s' + i} c={c} />
     {hearts && <View pointerEvents="none" style={StyleSheet.absoluteFill}>{Array.from({ length: 12 }, (_, n) => <View key={n} style={{ position: 'absolute', left: `${n * 37 % 92}%`, top: `${12 + n * 53 % 74}%`, opacity: 0.5 }}><SvgXml xml={HB} width={18 + n * 7 % 26} height={18 + n * 7 % 26} /></View>)}</View>}
-    <View pointerEvents="none" style={{ flexDirection: 'row-reverse', gap: 5 }}>{all.map((_, n) => <View key={n} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: n <= i ? '#fff' : '#ffffff55' }} />)}</View>
+    <View pointerEvents="none" style={{ flexDirection: 'row-reverse', gap: 5 }}>{all.map((_, n) => <View key={n} style={{ flex: 1, height: 4, borderRadius: 2, overflow: 'hidden', flexDirection: 'row-reverse', backgroundColor: n < i ? '#fff' : '#ffffff55' }}>{n === i && <Animated.View style={{ height: 4, backgroundColor: '#fff', width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }} />}</View>)}</View>
     <Animated.View pointerEvents="none" style={{ flex: 1, paddingTop: 48, alignItems: 'center', justifyContent: 'center', gap: 10, opacity: up, transform: [{ translateY: up.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }}>{body()}</Animated.View>
     <View pointerEvents="none" style={{ height: 48, justifyContent: 'center' }}>{i === 0 && <T s={15} style={mid}>לחיצה משמאל ממשיכה, החלקה למטה סוגרת</T>}</View>
-    <View style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]}><Pressable accessibilityRole="button" accessibilityLabel={i === all.length - 1 ? 'לסיום' : 'הלאה'} onPress={() => go(1)} style={{ flex: 62 }} /><Pressable accessibilityRole="button" accessibilityLabel="חזרה" onPress={() => go(-1)} style={{ flex: 38 }} /></View>
+    <View style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]}><Pressable accessibilityRole="button" accessibilityLabel={i === all.length - 1 ? 'לסיום' : 'הלאה'} onPressIn={hold} onPressOut={run} delayLongPress={350} onLongPress={() => {}} onPress={() => go(1)} style={{ flex: 62 }} /><Pressable accessibilityRole="button" accessibilityLabel="חזרה" onPressIn={hold} onPressOut={run} delayLongPress={350} onLongPress={() => {}} onPress={() => go(-1)} style={{ flex: 38 }} /></View>
     <Pressable accessibilityRole="button" accessibilityLabel="סגירה" onPress={() => leave.current(1)} hitSlop={8} style={{ position: 'absolute', left: 14, top: top + 24, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon n="x" c="#fff" s={24} /></Pressable></Animated.View>;
 }
