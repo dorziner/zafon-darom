@@ -1,6 +1,6 @@
 module.exports = {
   expo: {
-    name: 'מצפון לדרום', slug: 'zafon-darom', version: '1.1.1', orientation: 'portrait',
+    name: 'מצפון לדרום', slug: 'zafon-darom', version: '1.1.2', orientation: 'portrait',
     icon: './assets/icon.png', userInterfaceStyle: 'light', backgroundColor: '#0d2e38',
     android: {
       package: 'com.zafondarom.app', versionCode: Number(process.env.BUILD_NUMBER || 1), allowBackup: false,
